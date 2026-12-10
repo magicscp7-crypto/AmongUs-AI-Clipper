@@ -153,9 +153,25 @@ def test_full_pipeline_end_to_end_offline(tmp_path: Path):
         assert Path(clip.subtitle_path).exists()
 
 
+def _sample_test_crew():
+    from src.core.config import CrewProfile, PlayerProfile
+
+    return CrewProfile(
+        players=[
+            PlayerProfile(game_id="释行", aliases=["梓行", "蒋行"], color="灰"),
+            PlayerProfile(game_id="TouKa", aliases=["托卡"], color="红"),
+            PlayerProfile(game_id="陆语", aliases=["路羽", "陆羽"], color="紫"),
+            PlayerProfile(game_id="志猛叔叔", aliases=["字母叔叔"], color="橙"),
+            PlayerProfile(game_id="阿力力", aliases=["阿丽丽"], color="蓝"),
+            PlayerProfile(game_id="小羊", aliases=["小杨", "小 羊"], color="粉"),
+            PlayerProfile(game_id="雪降Bushi", aliases=["雪降"], color="浅蓝"),
+            PlayerProfile(game_id="结城 理", aliases=["节生里"], color="绿"),
+        ]
+    )
+
+
 def test_transcript_name_correction_from_meetings():
-    settings = load_settings()
-    crew = load_crew_profile(settings)
+    crew = _sample_test_crew()
     meeting = MeetingWindow(
         meeting_index=1,
         start_sec=60.0,
@@ -252,8 +268,7 @@ def test_strict_name_canonicalization_and_llm_proofread():
         proofread_utterances_with_llm,
     )
 
-    settings = load_settings()
-    crew = load_crew_profile(settings)
+    crew = _sample_test_crew()
     assert canonicalize_player_name("小 羊", crew) == "小羊"
     assert canonicalize_player_name("雪降Bushi S", crew) == "雪降Bushi"
     assert canonicalize_player_name("蒋行", crew) == "释行"
