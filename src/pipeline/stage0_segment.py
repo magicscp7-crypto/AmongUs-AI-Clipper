@@ -77,6 +77,9 @@ def _classify_au_screen(frame: np.ndarray, luma_thresh: float) -> Tuple[str, flo
     # Check bottom-left ('退出') and bottom-right ('再次游玩') corners
     bl_v = float(np.mean(v[int(h * 0.72) : int(h * 0.96), int(w * 0.04) : int(w * 0.20)]))
     br_v = float(np.mean(v[int(h * 0.72) : int(h * 0.96), int(w * 0.80) : int(w * 0.96)]))
+    # Far-left player roster table ('游戏总结' lists players at x: 5%~22%, y: 10%~55%; opening screen is pure black there)
+    far_left_table = v[int(h * 0.10) : int(h * 0.55), int(w * 0.05) : int(w * 0.22)]
+    left_text_ratio = float(np.mean(far_left_table > 125))
 
     # Upper-center colored title banner
     s_top = s[int(h * 0.08) : int(h * 0.38), int(w * 0.18) : int(w * 0.82)]
@@ -88,14 +91,17 @@ def _classify_au_screen(frame: np.ndarray, luma_thresh: float) -> Tuple[str, flo
     v_mid = v[int(h * 0.38) : int(h * 0.78), int(w * 0.12) : int(w * 0.88)]
     sat_mid = float(np.mean((s_mid > 95) & (v_mid > 75)))
 
+    score = round(sat_top * 2.0 + sat_mid, 4)
+
+    # Summary screen ('游戏总结' / 胜利 / 失败): has either Exit+PlayAgain buttons OR far-left roster table text.
+    # Check this BEFORE 'opening' so a summary frame can NEVER be misclassified as an opening!
+    if sat_top >= 0.038 and ((bl_v > 20.0 and br_v > 20.0) or left_text_ratio >= 0.015):
+        return "summary", score
+
     if sat_top >= 0.042 and sat_mid >= 0.022:
-        score = round(sat_top * 2.0 + sat_mid, 4)
-        # Summary screen has bright Exit + Play Again buttons in both bottom corners
-        if bl_v > 22.0 and br_v > 22.0:
-            return "summary", score
-        # Opening role reveal screen has pure black bottom corners & left edge
+        # Opening role reveal screen has pure black bottom corners, dark left edge, AND no far-left roster table
         left_v = float(np.mean(v[int(h * 0.15) : int(h * 0.85), : int(w * 0.08)]))
-        if bl_v < 14.0 and br_v < 14.0 and left_v < 20.0:
+        if bl_v < 14.0 and br_v < 14.0 and left_v < 18.0 and left_text_ratio < 0.012:
             return "opening", score
     return "none", 0.0
 
@@ -130,10 +136,11 @@ def _is_role_draft_frame(frame: np.ndarray) -> bool:
 def _filter_false_openings_near_summaries(
     reveal_clusters: List[Tuple[float, float, float]],
     summary_clusters: List[Tuple[float, float]],
-    pre_summary_window_sec: float = 28.0,
+    pre_summary_window_sec: float = 35.0,
+    post_summary_window_sec: float = 15.0,
 ) -> Tuple[List[Tuple[float, float, float]], List[Tuple[float, float]]]:
-    """Remove false 'opening' clusters that are actually the 2-3s Victory/Defeat pre-summary flash
-    right before Exit/Play-Again buttons fade in, and fold them into summary_clusters.
+    """Remove false 'opening' clusters that are actually Victory/Defeat pre-summary flashes
+    or post-summary ('正在等待主持人') transitions, and fold them into summary_clusters.
     """
     if not reveal_clusters or not summary_clusters:
         return reveal_clusters, summary_clusters
@@ -144,8 +151,8 @@ def _filter_false_openings_near_summaries(
     for r_start, r_peak, r_score in reveal_clusters:
         matched_sum_idx: Optional[int] = None
         for idx, (s_start, s_end) in enumerate(updated_summaries):
-            # False opening occurs immediately before (within 28s) or overlapping a summary cluster
-            if (s_start - pre_summary_window_sec) <= r_start <= (s_end + 4.0):
+            # False opening occurs immediately before, overlapping, or right after a summary cluster
+            if (s_start - pre_summary_window_sec) <= r_start <= (s_end + post_summary_window_sec):
                 matched_sum_idx = idx
                 break
         if matched_sum_idx is not None:
@@ -155,6 +162,78 @@ def _filter_false_openings_near_summaries(
             clean_reveals.append((r_start, r_peak, r_score))
 
     return clean_reveals, updated_summaries
+
+
+def _pair_matches_and_drop_disconnects(
+    reveal_clusters: List[Tuple[float, float, float]],
+    summary_clusters: List[Tuple[float, float]],
+    draft_hits: List[float],
+    duration_sec: float,
+    min_match_sec: float,
+) -> Tuple[List[Tuple[float, float]], Dict[int, float], Dict[int, float], int]:
+    """Pair each opening reveal with its end-of-match summary screen and snap start to Role Draft (轮抽).
+
+    When `summary_clusters` is non-empty (normal AU recording), any match whose POV player disconnected
+    mid-game (i.e. has NO paired end-of-match summary screen before the next match's reveal) is dropped.
+    Returns `(match_starts, match_end_hints, match_summary_thumbs, dropped_disconnect_count)`.
+    """
+    match_starts: List[Tuple[float, float]] = []
+    match_end_hints: Dict[int, float] = {}
+    match_summary_thumbs: Dict[int, float] = {}
+    dropped_count = 0
+
+    if not reveal_clusters:
+        return match_starts, match_end_hints, match_summary_thumbs, dropped_count
+
+    # Use a tighter 25s dedup gap when summary_clusters exist so a quick disconnect + remake
+    # does not swallow the subsequent real match's opening reveal.
+    dedup_gap = min(25.0, min_match_sec) if summary_clusters else min_match_sec
+    dedup_reveals: List[Tuple[float, float]] = []
+    for c_start, c_peak, _ in reveal_clusters:
+        if not dedup_reveals or (c_start - dedup_reveals[-1][0]) >= dedup_gap:
+            dedup_reveals.append((c_start, c_peak))
+
+    prev_match_end = 0.0
+    for idx, (c_start, c_peak) in enumerate(dedup_reveals):
+        next_reveal = dedup_reveals[idx + 1][0] if idx + 1 < len(dedup_reveals) else duration_sec
+
+        # Find the end summary cluster belonging to this match (strictly after reveal and before next reveal)
+        hit = next(
+            (
+                pair
+                for pair in summary_clusters
+                if pair[0] >= max(c_start + 30.0, prev_match_end - 2.0) and pair[0] <= next_reveal
+            ),
+            None,
+        )
+
+        # If this recording has real summary screens, a reveal with NO paired summary means the POV
+        # player disconnected or the match was aborted before settlement -> drop this match!
+        if summary_clusters and hit is None:
+            dropped_count += 1
+            prev_match_end = max(prev_match_end, c_start + 15.0)
+            continue
+
+        out_idx = len(match_starts)
+        draft_start = _find_role_draft_start_sec(
+            reveal_start_sec=c_start,
+            min_bound_sec=prev_match_end,
+            draft_hits=draft_hits,
+            max_lookback_sec=120.0,
+        )
+        match_starts.append((draft_start, c_peak))
+
+        if hit is not None:
+            match_summary_thumbs[out_idx] = hit[0]
+            end_hint = min(duration_sec, hit[1])
+            if idx + 1 < len(dedup_reveals):
+                end_hint = min(end_hint, max(hit[0] + 4.0, next_reveal - 2.0))
+            match_end_hints[out_idx] = end_hint
+            prev_match_end = end_hint
+        else:
+            prev_match_end = next_reveal
+
+    return match_starts, match_end_hints, match_summary_thumbs, dropped_count
 
 
 def _find_role_draft_start_sec(
@@ -294,49 +373,27 @@ def run_stage0_segment(
     if len(cur_sum) >= 2:
         summary_clusters.append((cur_sum[0], min(video_info.duration_sec, cur_sum[-1] + 5.0)))
 
-    # CRITICAL: Filter out false 'opening' clusters that are actually the 2-3s Victory/Defeat banner
-    # right before the Exit/Play-Again summary buttons appear!
+    # CRITICAL: Filter out false 'opening' clusters that are actually Victory/Defeat flashes
+    # right before/after the Exit/Play-Again summary screen!
     reveal_clusters, summary_clusters = _filter_false_openings_near_summaries(
-        reveal_clusters, summary_clusters, pre_summary_window_sec=28.0
+        reveal_clusters, summary_clusters, pre_summary_window_sec=35.0, post_summary_window_sec=15.0
     )
 
     match_starts: List[Tuple[float, float]] = []  # (start_sec, thumb_sec)
     match_end_hints: Dict[int, float] = {}
     match_summary_thumbs: Dict[int, float] = {}
+    dropped_disconnects = 0
 
     if reveal_clusters:
-        # First pass: deduplicate reveals by min_match_sec
-        dedup_reveals: List[Tuple[float, float]] = []
-        for c_start, c_peak, _ in reveal_clusters:
-            if not dedup_reveals or (c_start - dedup_reveals[-1][0]) >= min_match_sec:
-                dedup_reveals.append((c_start, c_peak))
-
-        # Second pass: pair each reveal with its end summary, then snap start_sec back to Role Draft (轮抽)
-        prev_match_end = 0.0
-        for idx, (c_start, c_peak) in enumerate(dedup_reveals):
-            next_reveal = dedup_reveals[idx + 1][0] if idx + 1 < len(dedup_reveals) else video_info.duration_sec
-            draft_start = _find_role_draft_start_sec(
-                reveal_start_sec=c_start,
-                min_bound_sec=prev_match_end,
+        match_starts, match_end_hints, match_summary_thumbs, dropped_disconnects = (
+            _pair_matches_and_drop_disconnects(
+                reveal_clusters=reveal_clusters,
+                summary_clusters=summary_clusters,
                 draft_hits=draft_hits,
-                max_lookback_sec=90.0,
+                duration_sec=video_info.duration_sec,
+                min_match_sec=min_match_sec,
             )
-            match_starts.append((draft_start, c_peak))
-
-            # Find the end summary cluster belonging to this match (must occur after reveal and before next reveal)
-            hit = next(
-                (pair for pair in summary_clusters if (c_start + 30.0) <= pair[0] <= (next_reveal + 8.0)),
-                None,
-            )
-            if hit is not None:
-                match_summary_thumbs[idx] = hit[0]
-                end_hint = min(video_info.duration_sec, hit[1])
-                if idx + 1 < len(dedup_reveals):
-                    end_hint = min(end_hint, max(hit[0] + 4.0, next_reveal - 2.0))
-                match_end_hints[idx] = end_hint
-                prev_match_end = end_hint
-            else:
-                prev_match_end = next_reveal
+        )
     else:
         # Fallback for non-AU / synthetic test videos
         for r_start, _ in dark_runs:
@@ -374,10 +431,20 @@ def run_stage0_segment(
             match_id = f"match_{match_num:02d}"
 
             thumb_ts = max(start_sec, min(end_sec - 0.5, thumb_ts))
-            cap.set(cv2.CAP_PROP_POS_FRAMES, int(thumb_ts * fps))
-            ok, thumb_frame = cap.read()
+            thumb_frame = None
+            for offset in (0.0, -1.5, 1.5, -3.0):
+                cand_ts = max(start_sec, min(end_sec - 0.5, thumb_ts + offset))
+                cap.set(cv2.CAP_PROP_POS_FRAMES, int(cand_ts * fps))
+                ok, cand_frame = cap.read()
+                if not ok or cand_frame is None:
+                    continue
+                if _classify_au_screen(cv2.resize(cand_frame, (320, 180)), luma_thresh)[0] != "summary":
+                    thumb_frame = cand_frame
+                    break
+                if thumb_frame is None:
+                    thumb_frame = cand_frame
             thumb_path = None
-            if ok and thumb_frame is not None:
+            if thumb_frame is not None:
                 thumb_resized = cv2.resize(thumb_frame, (640, 360))
                 tp = thumb_dir / f"{match_id}_open.jpg"
                 save_image_unicode(tp, thumb_resized, quality=85)
@@ -412,7 +479,8 @@ def run_stage0_segment(
     index_file = MatchIndexFile(video=video_info, matches=matches)
     cache.save_model("matches.json", index_file)
     if progress_cb:
-        progress_cb(f"拆局完成：共精准识别 {len(matches)} 局对局", 1.0)
+        drop_note = f"（已自动过滤 {dropped_disconnects} 局主视角掉线/未结算对局）" if dropped_disconnects else ""
+        progress_cb(f"拆局完成：共精准识别 {len(matches)} 局完整对局{drop_note}", 1.0)
     return index_file
 
 
@@ -433,13 +501,6 @@ def run_quick_preview_matches(
 
     cache = CacheManager(settings, index_file.video.video_id)
     crew = load_crew_profile(settings)
-    pov_names = set()
-    if crew.players:
-        pov_names.add(crew.players[0].game_id.lower())
-        for a in crew.players[0].aliases:
-            if len(a) >= 2:
-                pov_names.add(a.lower())
-
     llm = MultiRoleLLMClient(settings)
     if not llm.is_configured("vlm"):
         raise RuntimeError("快速预览需要配置 VLM 模型 API Key，请先在「模型与渲染设置」中配置。")
@@ -465,8 +526,18 @@ def run_quick_preview_matches(
                     )
 
             # 1. Inspect opening thumbnail only if it is NOT already a summary screen
+            pov_names = set()
             if open_path is not None and not open_is_summary:
                 pov_player, role, faction, mods, map_name = _inspect_opening_with_vlm(llm, open_path)
+                if pov_player:
+                    pov_names.add(pov_player.strip().lower())
+                    for p in crew.players:
+                        if p.game_id.lower() == pov_player.strip().lower() or any(
+                            a.lower() == pov_player.strip().lower() for a in p.aliases
+                        ):
+                            pov_names.add(p.game_id.lower())
+                            pov_names.update(a.lower() for a in p.aliases if len(a) >= 2)
+                            break
                 if role and role not in ("未知", "未知职业"):
                     m.detected_role = role
                     m.detected_faction = faction

@@ -1274,3 +1274,64 @@ def test_v7_github_updater_semver_and_safe_zip_apply(tmp_path: Path, monkeypatch
     # User's personal configs MUST remain untouched!
     assert "sk-keep-me" in (target / "config" / "settings.yaml").read_text(encoding="utf-8")
     assert "my_crew" in (target / "config" / "crew_profile.yaml").read_text(encoding="utf-8")
+
+
+def test_v8_stage0_summary_never_opening_and_drop_pov_disconnects():
+    import numpy as np
+    from src.pipeline.stage0_segment import (
+        _classify_au_screen,
+        _filter_false_openings_near_summaries,
+        _pair_matches_and_drop_disconnects,
+    )
+
+    # 1. Build a synthetic opening screen (pure black corners & far-left, colored banner + crewmates)
+    h, w = 180, 320
+    opening_img = np.zeros((h, w, 3), dtype=np.uint8)
+    opening_img[25:55, 85:235] = (40, 60, 230)     # bright red/orange upper title banner
+    opening_img[80:125, 110:210] = (220, 180, 30)  # colorful center crewmates
+    kind_open, _ = _classify_au_screen(opening_img, luma_thresh=20.0)
+    assert kind_open == "opening"
+
+    # 2. Same banner/crewmates + far-left '游戏总结' roster text (even before bottom buttons fade in!)
+    # MUST be classified as 'summary' and NEVER 'opening'!
+    summary_no_btn = opening_img.copy()
+    summary_no_btn[22:92, 20:65] = (230, 230, 230)  # far-left player roster list (x: 6%~20%, y: 12%~51%)
+    kind_sum, _ = _classify_au_screen(summary_no_btn, luma_thresh=20.0)
+    assert kind_sum == "summary"
+
+    # 3. Post-summary transition flash (within 15s after summary end) must be filtered out
+    clean_rev, clean_sum = _filter_false_openings_near_summaries(
+        reveal_clusters=[(140.0, 142.0, 0.30), (622.0, 624.0, 0.20)],
+        summary_clusters=[(600.0, 615.0)],
+    )
+    assert len(clean_rev) == 1 and clean_rev[0][0] == 140.0
+    assert clean_sum[0][1] >= 624.0
+
+    # 4. Drop POV-disconnected matches (no paired end summary) while keeping Role Draft -> Summary matches
+    reveals = [
+        (140.0, 142.0, 0.30),   # Match 1: complete (draft 100..135 -> summary 600..615)
+        (735.0, 737.0, 0.28),   # Match 2: POV disconnected mid-game (NO summary!) -> MUST DROP
+        (900.0, 902.0, 0.31),   # Match 3: complete (draft 860..895 -> summary 1500..1515)
+        (1650.0, 1652.0, 0.27), # Match 4: POV disconnected on last match (NO summary!) -> MUST DROP
+    ]
+    summaries = [(600.0, 615.0), (1500.0, 1515.0)]
+    draft_hits = (
+        [float(t) for t in range(100, 136, 2)]
+        + [float(t) for t in range(700, 731, 2)]
+        + [float(t) for t in range(860, 896, 2)]
+    )
+    starts, end_hints, sum_thumbs, dropped = _pair_matches_and_drop_disconnects(
+        reveal_clusters=reveals,
+        summary_clusters=summaries,
+        draft_hits=draft_hits,
+        duration_sec=1800.0,
+        min_match_sec=90.0,
+    )
+    assert dropped == 2
+    assert len(starts) == 2
+    # Match 1 snapped to Role Draft (~98.5s) and ends at summary (615s)
+    assert 97.0 <= starts[0][0] <= 100.0
+    assert end_hints[0] == 615.0 and sum_thumbs[0] == 600.0
+    # Match 3 snapped to Role Draft (~858.5s) and ends at summary (1515s)
+    assert 857.0 <= starts[1][0] <= 860.0
+    assert end_hints[1] == 1515.0 and sum_thumbs[1] == 1500.0
