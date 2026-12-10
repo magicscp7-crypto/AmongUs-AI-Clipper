@@ -1,4 +1,4 @@
-; Inno Setup 6 Script for AU Studio (Among Us AI Clipper)
+﻿; Inno Setup 6 Script for AU Studio (Among Us AI Clipper)
 ; Compiled automatically by GitHub Actions (.github/workflows/release.yml) or locally via `iscc scripts\installer.iss`
 ; Installs into user-writable %LocalAppData%\AU-Studio (no admin UAC wall, full in-app auto-update support!)
 
