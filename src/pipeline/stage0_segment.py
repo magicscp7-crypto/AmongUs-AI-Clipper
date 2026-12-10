@@ -466,7 +466,7 @@ def run_quick_preview_matches(
 
             # 1. Inspect opening thumbnail only if it is NOT already a summary screen
             if open_path is not None and not open_is_summary:
-                role, faction, mods, map_name = _inspect_opening_with_vlm(llm, open_path)
+                pov_player, role, faction, mods, map_name = _inspect_opening_with_vlm(llm, open_path)
                 if role and role not in ("未知", "未知职业"):
                     m.detected_role = role
                     m.detected_faction = faction
