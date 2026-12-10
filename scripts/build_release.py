@@ -118,7 +118,14 @@ def build_release_zip(
             src_f = PROJECT_ROOT / rel
             if src_f.exists():
                 if src_f.suffix.lower() in (".py", ".yaml", ".yml", ".md", ".bat", ".txt", ".json"):
-                    _assert_no_leaked_secrets(src_f.read_text(encoding="utf-8", errors="ignore"), rel)
+                    raw_txt = src_f.read_text(encoding="utf-8", errors="ignore")
+                    _assert_no_leaked_secrets(raw_txt, rel)
+                    if src_f.suffix.lower() == ".bat":
+                        # Always enforce Windows CRLF on .bat files so cmd.exe never flash-exits!
+                        crlf_bytes = raw_txt.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8")
+                        zf.writestr(f"{root_prefix}/{rel}", crlf_bytes)
+                        written_files.append(rel)
+                        continue
                 zf.write(src_f, f"{root_prefix}/{rel}")
                 written_files.append(rel)
 
@@ -180,10 +187,15 @@ def stage_release_dir(
     for rel in INCLUDE_FILES:
         src_f = PROJECT_ROOT / rel
         if src_f.exists():
-            if src_f.suffix.lower() in (".py", ".yaml", ".yml", ".md", ".bat", ".txt", ".json"):
-                _assert_no_leaked_secrets(src_f.read_text(encoding="utf-8", errors="ignore"), rel)
             dst = stage_dir / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
+            if src_f.suffix.lower() in (".py", ".yaml", ".yml", ".md", ".bat", ".txt", ".json"):
+                raw_txt = src_f.read_text(encoding="utf-8", errors="ignore")
+                _assert_no_leaked_secrets(raw_txt, rel)
+                if src_f.suffix.lower() == ".bat":
+                    dst.write_bytes(raw_txt.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+                    written.append(rel)
+                    continue
             shutil.copy2(src_f, dst)
             written.append(rel)
 
