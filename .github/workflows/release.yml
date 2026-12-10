@@ -1,0 +1,80 @@
+name: Build & Publish Release (ZIP + Setup.exe)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies & run regression tests
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m pytest tests/test_end_to_end.py -q
+
+      - name: Resolve release version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.version }}" } else { "${{ github.ref_name }}" }
+          $clean = $tag.TrimStart("v", "V")
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          echo "clean=$clean" >> $env:GITHUB_OUTPUT
+
+      - name: Build sanitized ZIP & staging directory
+        shell: pwsh
+        run: |
+          python scripts/build_release.py --version "${{ steps.ver.outputs.tag }}" --out-dir dist --stage-dir dist/stage
+
+      - name: Bundle standalone uv.exe (zero-Python-required Setup.exe!)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/stage/tools" | Out-Null
+          $uvZip = "$env:TEMP\uv-win.zip"
+          Invoke-WebRequest -Uri "https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip" -OutFile $uvZip
+          Expand-Archive -Path $uvZip -DestinationPath "$env:TEMP\uv-extract" -Force
+          $uvExe = Get-ChildItem "$env:TEMP\uv-extract" -Recurse -Filter "uv.exe" | Select-Object -First 1
+          Copy-Item $uvExe.FullName "dist/stage/tools/uv.exe" -Force
+
+      - name: Compile Windows Setup.exe with Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+          }
+          $isccPath = (Get-Command iscc -ErrorAction SilentlyContinue)?.Source
+          if (-not $isccPath) { $isccPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+          & $isccPath "/DAppVersion=${{ steps.ver.outputs.clean }}" "/DStageDir=..\dist\stage" "scripts\installer.iss"
+          Get-ChildItem dist
+
+      - name: Publish GitHub Release with ZIP & Setup.exe
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "AU Studio ${{ steps.ver.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            dist/AmongUs-AI-Clipper-*.zip
+            dist/AU-Studio-Setup-*.exe

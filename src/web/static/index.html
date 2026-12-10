@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AU Studio — Among Us AI 智能剪辑工作台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT STUDIO RAIL -->
+    <aside class="studio-rail" aria-label="主导航">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AU Studio</span>
+          <span class="brand-sub">TheOtherUs 剪辑台</span>
+        </div>
+      </div>
+
+      <nav class="rail-nav">
+        <button class="rail-btn active" data-tab="workspace" onclick="switchTab('workspace', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="10" rx="1"/><rect x="14" y="17" width="7" height="4" rx="1"/></svg>
+          <span>剪辑工作台</span>
+        </button>
+        <button class="rail-btn" data-tab="crew" onclick="switchTab('crew', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>车队与村规</span>
+        </button>
+        <button class="rail-btn" data-tab="skills" onclick="switchTab('skills', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Skills 知识库</span>
+        </button>
+        <button class="rail-btn" data-tab="assets" onclick="switchTab('assets', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>BGM 与音效库</span>
+        </button>
+        <button class="rail-btn" data-tab="settings" onclick="switchTab('settings', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>模型与渲染设置</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div id="apiStatusPill" class="status-indicator" onclick="switchTab('settings', document.querySelector('[data-tab=settings]'))" title="点击配置模型 API">
+          <span id="apiStatusDot" class="status-dot"></span>
+          <span id="apiStatusLabel">正在检查配置...</span>
+        </div>
+        <div id="updateStatusPill" class="status-indicator" onclick="openUpdateModal()" title="检查或安装 GitHub 新版本">
+          <span id="updateStatusDot" class="status-dot" style="background: var(--text-muted);"></span>
+          <span id="updateStatusLabel" class="mono" style="font-size: 11.5px;">v1.0.0 · 检查更新</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN COLUMN -->
+    <div class="studio-main">
+      <!-- TOP COMMAND BAR -->
+      <header class="command-bar">
+        <div class="command-left">
+          <div class="source-picker">
+            <label for="cachedVideoSelect" style="font-size: 12px; color: var(--text-muted); white-space: nowrap;">当前录屏</label>
+            <select id="cachedVideoSelect" onchange="loadVideoMatches(this.value)">
+              <option value="">-- 选择已扫描录屏 --</option>
+            </select>
+          </div>
+          <button id="toggleImportBtn" class="btn sm" onclick="toggleImportDrawer()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>导入新录屏</span>
+          </button>
+        </div>
+        <div class="command-right">
+          <span id="videoSummaryMeta" class="mono" style="font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 440px;"></span>
+        </div>
+      </header>
+
+      <!-- COLLAPSIBLE IMPORT DRAWER -->
+      <div id="importDrawer" class="import-drawer">
+        <input id="videoPathInput" type="text" placeholder="粘贴本地长录屏完整路径，例如 D:\Videos\AU_2026_3hours.mp4（零拷贝直读）" style="flex: 1; min-width: 320px;" />
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); cursor: pointer;">
+          <input id="forceSegmentChk" type="checkbox" style="accent-color: var(--accent);" />
+          <span>强制重新扫描</span>
+        </label>
+        <button class="btn primary" onclick="startSegment()">开始 Stage 0 自动拆局</button>
+        <button class="btn ghost sm" onclick="toggleImportDrawer(false)">收起</button>
+      </div>
+
+      <!-- ONBOARDING STRIP -->
+      <div id="onboardingBanner" class="onboarding-strip">
+        <div style="font-size: 12.5px;">
+          <strong style="color: #FCD34D;">尚未配置模型 API Key</strong>
+          <span style="color: var(--text-secondary); margin-left: 8px;">前往「模型与渲染设置」填入 OpenAI 兼容接口密钥，即可解锁 VLM 视觉识别、剧情推理与智能编导。</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn primary sm" onclick="switchTab('settings', document.querySelector('[data-tab=settings]'))">配置 API Key</button>
+          <button class="btn sm" onclick="switchTab('crew', document.querySelector('[data-tab=crew]'))">查看车队名单</button>
+        </div>
+      </div>
+
+      <!-- COMPACT LIVE JOB BAR -->
+      <div id="jobBar" class="job-strip">
+        <div class="job-strip-head">
+          <div class="job-strip-meta">
+            <span id="jobPulse" class="job-pulse"></span>
+            <strong id="jobTitle" style="font-size: 13px;">任务运行中</strong>
+            <span id="jobMsg" style="font-size: 12.5px; color: var(--text-secondary);">准备中...</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="jobPercent" class="mono" style="font-size: 12.5px; color: var(--accent); font-weight: 600;">0%</span>
+            <button id="toggleJobLogsBtn" class="btn sm" onclick="toggleJobLogs()">查看日志</button>
+            <button id="resumeJobBtn" class="btn ok sm" style="display: none;" onclick="resumeFailedJob()">从失败处断点续跑</button>
+            <button id="cancelJobBtn" class="btn danger sm" onclick="cancelCurrentJob()">停止任务</button>
+          </div>
+        </div>
+        <div class="progress-track"><div id="jobFill" class="progress-fill"></div></div>
+        <div id="jobDiagnosisCard" class="diagnosis-card"></div>
+        <div id="jobLogPanel" class="job-log-panel">
+          <div class="job-log-head">
+            <span class="mono" style="font-size: 11.5px; color: var(--text-muted);" id="jobLogMeta">实时阶段日志（同时保存于 cache/_job_logs/）</span>
+            <button class="btn ghost sm" onclick="copyJobLogs()">复制日志</button>
+          </div>
+          <pre id="jobLogStream" class="job-log-stream"></pre>
+        </div>
+      </div>
+
+      <!-- MAIN VIEWS CONTAINER -->
+      <div class="view-container">
+        <!-- TAB 1: MASTER-DETAIL NLE WORKSPACE -->
+        <section id="tab-workspace" class="tab-view active">
+          <div class="nle-split">
+            <!-- LEFT: MATCH ROSTER -->
+            <div class="roster-pane">
+              <div class="roster-toolbar">
+                <div class="roster-meta-row">
+                  <strong style="color: var(--text-primary); font-size: 13px;" id="rosterHeading">对局列表</strong>
+                  <div style="display: flex; gap: 4px;">
+                    <button class="btn ghost sm" onclick="toggleSelectAll(true)">全选</button>
+                    <button class="btn ghost sm" onclick="toggleSelectAll(false)">清空</button>
+                  </div>
+                </div>
+                <div class="roster-actions">
+                  <button id="btnRunSelected" class="btn primary sm" style="flex: 1;" onclick="runSelectedMatches(1, false)">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>运行选中 (0)</span>
+                  </button>
+                  <button class="btn sm" onclick="quickPreviewSelected()" title="每局只看开局+结算2帧，几秒出全员身份与结局">快速预览</button>
+                </div>
+                <div class="roster-rerun-row">
+                  <select id="rerunFromStageSelect" aria-label="选择重跑起始阶段">
+                    <option value="1">从 Stage 1（视觉+全流程）</option>
+                    <option value="2">从 Stage 2（语音+编导+渲染）</option>
+                    <option value="3" selected>从 Stage 3（编导+渲染）</option>
+                    <option value="4">仅 Stage 4（重新渲染）</option>
+                  </select>
+                  <button id="btnForceRerun" class="btn sm" onclick="runSelectedFromDropdown()">强制重跑 (0)</button>
+                </div>
+              </div>
+              <div id="matchGrid" class="roster-list">
+                <div class="empty-stage" style="min-height: 220px;">
+                  <div class="empty-stage-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+                  </div>
+                  <p>在顶栏选择已扫描录屏，或点击「导入新录屏」开始 Stage 0 自动拆局。</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: STUDIO INSPECTOR -->
+            <div class="inspector-pane">
+              <div class="inspector-header">
+                <div class="inspector-title-group">
+                  <h2 id="inspectorTitle">选择左侧任意一局以检视</h2>
+                  <span id="inspectorStyleBadge" class="chip accent" style="display: none;"></span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <div class="segmented-tabs" role="tablist">
+                    <button class="seg-btn active" data-inspect="clips" onclick="switchInspectTab('clips', this)">成片预览</button>
+                    <button class="seg-btn" data-inspect="edl" onclick="switchInspectTab('edl', this)">剪辑时间轴</button>
+                    <button class="seg-btn" data-inspect="story" onclick="switchInspectTab('story', this)">剧情图谱</button>
+                    <button class="seg-btn" data-inspect="perception" onclick="switchInspectTab('perception', this)">顺序麦与字幕</button>
+                  </div>
+                  <button class="btn ghost sm" onclick="refreshMatchDetail()" title="刷新当前对局数据">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="inspector-body">
+                <div id="inspect-empty" class="empty-stage">
+                  <div class="empty-stage-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                  </div>
+                  <h3>就绪：剪辑检视舞台</h3>
+                  <p>点击左侧列表中的任意一局，即可在此直接播放成片、查看可视化剪辑时间轴、检视因果高光图谱并检索校对后的字幕对话流。</p>
+                </div>
+                <div id="inspect-clips" style="display: none;"></div>
+                <div id="inspect-edl" style="display: none;"></div>
+                <div id="inspect-story" style="display: none;"></div>
+                <div id="inspect-perception" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: CREW PROFILE -->
+        <section id="tab-crew" class="tab-view">
+          <div class="tab-scroll">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">车队花名册、村规与词典</h3>
+                  <div class="section-sub">支持可视化总览与 YAML 源码直接编辑；保存后可在工作台选择「从 Stage 3 重跑」即时生效。</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <div class="segmented-tabs">
+                    <button class="seg-btn active" id="crewModeVisualBtn" onclick="switchCrewMode('visual')">可视化花名册</button>
+                    <button class="seg-btn" id="crewModeYamlBtn" onclick="switchCrewMode('yaml')">YAML 源码</button>
+                  </div>
+                  <button class="btn primary" onclick="saveCrewYaml()">保存车队配置</button>
+                </div>
+              </div>
+              <div id="crewVisualView"></div>
+              <div id="crewYamlView" style="display: none;">
+                <textarea id="crewYamlEditor" class="code-editor" style="min-height: 540px;"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SKILLS -->
+        <section id="tab-skills" class="tab-view">
+          <div class="tab-scroll">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">模块化 AU Skills 知识库</h3>
+                  <div class="section-sub">控制推理大脑与切片编导的底层游戏规则、红叉铁律与节目效果准则。</div>
+                </div>
+                <button class="btn primary" onclick="saveCurrentSkill()">保存当前 Skill</button>
+              </div>
+              <div class="skills-split">
+                <div id="skillsList" class="skills-list"></div>
+                <textarea id="skillEditor" class="code-editor"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: ASSETS LIBRARY -->
+        <section id="tab-assets" class="tab-view">
+          <div class="tab-scroll">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">BGM 与音效素材库</h3>
+                  <div class="section-sub" id="assetsDirHint">把 .mp3 / .wav 放入对应子目录即可自动生效；点击任意音轨芯片可直接在线试听。</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <button id="stopAudioBtn" class="btn sm danger" style="display: none;" onclick="stopAudition()">停止试听</button>
+                  <button class="btn sm" onclick="loadAssets()">刷新素材状态</button>
+                </div>
+              </div>
+              <div id="assetsGrid" class="grid-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: SETTINGS -->
+        <section id="tab-settings" class="tab-view">
+          <div class="tab-scroll">
+            <div class="panel" style="margin-bottom: 16px;">
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">模型网关、视角预设与渲染引擎设置</h3>
+                  <div class="section-sub">各角色可独立配置不同厂商 API，留空自动继承全局默认。保存后可直接断点续跑或重跑 Stage 3+4。</div>
+                </div>
+                <button class="btn primary" onclick="saveSettingsForm()">保存全部设置</button>
+              </div>
+
+              <div class="grid-2" style="margin-bottom: 16px;">
+                <div class="asset-group-card">
+                  <h4 style="margin: 0 0 12px; font-size: 13.5px;">玩家视角剪辑风格与特效引擎</h4>
+                  <div class="field">
+                    <label>默认玩家视角剪辑风格（单局卡片可独立覆盖）</label>
+                    <select id="set_editing_style">
+                      <option value="auto">智能自适应（根据主视角阵营/职业自动匹配）</option>
+                      <option value="review_commentary">复盘解说视角（纯视觉上帝视角 · 信息差批注 + 打脸闪回）</option>
+                      <option value="detective_logic">硬核逻辑推理视角（高完整度盘逻辑 · 保留悬念）</option>
+                      <option value="impostor_mastermind">内鬼/带刀老六视角（行动期出刀慢放 + 明牌撒谎上帝视角）</option>
+                      <option value="comedy_canteen">饭堂整活娱乐视角（打脸闪回 + 定格黑白推镜 + BGM骤停）</option>
+                      <option value="fast_highlight">高能快节奏爽片视角（3~5分钟紧凑节奏 + 开场强Hook）</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>字幕渲染模式</label>
+                    <select id="set_subtitle_mode">
+                      <option value="smart_dual">smart_dual（金句视觉大字 + 底部清爽字幕互斥双轨）</option>
+                      <option value="key_quotes_only">key_quotes_only（仅视觉中心金句大字）</option>
+                      <option value="full">full（全量分色底部字幕）</option>
+                    </select>
+                  </div>
+                  <div class="toggle-grid">
+                    <label class="toggle-card"><input id="set_enable_zoom" type="checkbox" /><span>动态推镜变焦</span></label>
+                    <label class="toggle-card"><input id="set_enable_freeze" type="checkbox" /><span>戏剧定格黑白</span></label>
+                    <label class="toggle-card"><input id="set_enable_chapters" type="checkbox" /><span>滑入式章节条</span></label>
+                    <label class="toggle-card"><input id="set_enable_bgm" type="checkbox" /><span>分场景情绪 BGM</span></label>
+                  </div>
+                </div>
+
+                <div class="asset-group-card">
+                  <h4 style="margin: 0 0 12px; font-size: 13.5px;">本地 ASR 与 FFmpeg 渲染参数</h4>
+                  <div class="field">
+                    <label>中文语音转写后端</label>
+                    <select id="set_asr_backend">
+                      <option value="funasr">funasr（本地 SenseVoice + 停顿谷底切分 + 情绪）</option>
+                      <option value="openai_whisper">openai_whisper（云端 Whisper 接口）</option>
+                      <option value="mock">mock（离线能量占位测试）</option>
+                    </select>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px;">
+                    <div class="field"><label>本地设备</label><input id="set_asr_device" type="text" class="mono" /></div>
+                    <div class="field"><label>最多短切片</label><input id="set_max_shorts" type="number" min="1" max="5" class="mono" /></div>
+                    <div class="field"><label>跑图倍率</label><input id="set_speedup" type="number" step="0.1" min="1.2" max="4.0" class="mono" /></div>
+                  </div>
+                  <div class="field"><label>FFmpeg 路径（留空自动探测）</label><input id="set_ffmpeg_bin" type="text" class="mono" /></div>
+                  <div style="border-top: 1px solid var(--border-subtle); margin-top: 10px; padding-top: 10px;">
+                    <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; align-items: end;">
+                      <label class="toggle-card" style="margin-bottom: 0;"><input id="set_job_auto_retry" type="checkbox" /><span>失败自动断点重试</span></label>
+                      <div class="field" style="margin-bottom: 0;"><label>重试间隔（秒）</label><input id="set_job_retry_interval" type="number" min="5" max="3600" class="mono" /></div>
+                      <div class="field" style="margin-bottom: 0;"><label>最大重试次数</label><input id="set_job_max_retries" type="number" min="0" max="20" class="mono" /></div>
+                    </div>
+                    <div class="grid-2" style="margin-top: 10px;">
+                      <div class="field" style="margin-bottom: 0;"><label>GitHub 更新仓库（如 owner/repo，留空用默认）</label><input id="set_github_repo" type="text" placeholder="例如 yourname/AmongUs-AI-Clipper" class="mono" /></div>
+                      <div class="field" style="margin-bottom: 0;"><label>GitHub 下载加速镜像（国内可选）</label><input id="set_github_mirror" type="text" placeholder="留空直连，如 https://gh-proxy.com/" class="mono" /></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="asset-group-card" style="margin-bottom: 14px;">
+                <h4 style="margin: 0 0 12px; font-size: 13.5px;">全局默认 OpenAI 兼容网关（未单独覆盖的角色继承）</h4>
+                <div class="grid-2">
+                  <div class="field" style="margin-bottom: 0;"><label>默认 Base URL（如 https://api.deepseek.com/v1）</label><input id="set_default_base_url" type="text" class="mono" /></div>
+                  <div class="field" style="margin-bottom: 0;"><label>默认 API Key</label><input id="set_default_api_key" type="password" placeholder="sk-..." class="mono" /></div>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="asset-group-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong style="font-size: 13px;">1. VLM 视觉模型</strong>
+                    <button class="btn sm" onclick="testRoleModel('vlm')">测试连通</button>
+                  </div>
+                  <div class="field"><label>模型 ID</label><input id="set_vlm_model" type="text" class="mono" /></div>
+                  <div class="field"><label>独立 Base URL</label><input id="set_vlm_base_url" type="text" placeholder="留空继承全局" class="mono" /></div>
+                  <div class="field" style="margin-bottom: 0;"><label>独立 API Key</label><input id="set_vlm_api_key" type="password" placeholder="留空继承全局" class="mono" /></div>
+                </div>
+
+                <div class="asset-group-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong style="font-size: 13px;">2. Analyst 推理与校对</strong>
+                    <button class="btn sm" onclick="testRoleModel('analyst')">测试连通</button>
+                  </div>
+                  <div class="field"><label>模型 ID</label><input id="set_analyst_model" type="text" class="mono" /></div>
+                  <div class="field"><label>独立 Base URL</label><input id="set_analyst_base_url" type="text" placeholder="留空继承全局" class="mono" /></div>
+                  <div class="field" style="margin-bottom: 0;"><label>独立 API Key</label><input id="set_analyst_api_key" type="password" placeholder="留空继承全局" class="mono" /></div>
+                </div>
+
+                <div class="asset-group-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong style="font-size: 13px;">3. Director 切片编导</strong>
+                    <button class="btn sm" onclick="testRoleModel('director')">测试连通</button>
+                  </div>
+                  <div class="field"><label>模型 ID</label><input id="set_director_model" type="text" class="mono" /></div>
+                  <div class="field"><label>独立 Base URL</label><input id="set_director_base_url" type="text" placeholder="留空继承全局" class="mono" /></div>
+                  <div class="field" style="margin-bottom: 0;"><label>独立 API Key</label><input id="set_director_api_key" type="password" placeholder="留空继承全局" class="mono" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPDATE MODAL -->
+  <div id="updateModal" class="modal-backdrop" onclick="if(event.target===this) closeUpdateModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:15px;">版本与在线更新</h3>
+        <button class="btn ghost sm" onclick="closeUpdateModal()">关闭</button>
+      </div>
+      <div id="updateModalBody" style="font-size:13px; color:var(--text-secondary); line-height:1.6;">正在检查 GitHub 最新版本...</div>
+      <div id="updateModalActions" style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px; flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

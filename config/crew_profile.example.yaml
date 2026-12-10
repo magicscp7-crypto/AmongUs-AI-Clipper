@@ -1,0 +1,70 @@
+# 车队专属配置模板（可在 Web UI「车队配置」页随时修改）
+mod_base: "TheOtherUs-Edited"
+# speaking_mode:
+#   - "sequential_mic": 顺序麦（从报告人起，在存活网格中从左到右、从上往下依次发言）
+#   - "free_mic": 自由麦（不强制顺序轮转，依靠自报名字与上下文推断）
+speaking_mode: "sequential_mic"
+
+# 1. 队友花名册（第 1 位请填写录屏主播本人的游戏 ID！）
+# subtitle_hex 为 ASS BGR 配色（&H00BBGGRR）
+players:
+  - game_id: "主播本人ID"
+    aliases: ["我", "主播"]
+    color: "灰"
+    subtitle_hex: "&H0055EEFF"
+    notes: "第一人称录屏主播视角"
+
+  - game_id: "队友A"
+    aliases: ["外号A"]
+    color: "红"
+    subtitle_hex: "&H006666FF"
+    notes: "车队常驻成员"
+
+  - game_id: "队友B"
+    aliases: ["外号B"]
+    color: "紫"
+    subtitle_hex: "&H00FF88DD"
+    notes: "车队常驻成员"
+
+  - game_id: "队友C"
+    aliases: ["外号C"]
+    color: "白"
+    subtitle_hex: "&H00FFFFFF"
+    notes: "车队常驻成员"
+
+# 2. 车队村规清单（用于识别踩线整活名场面）
+house_rules:
+  - name: "顺序麦严禁插嘴"
+    description: "会议按报告人起始的存活网格顺序依次发言，非麦序插嘴会触发全员声讨。"
+    highlight_boost: "高"
+  - name: "首轮禁止自刀自报"
+    description: "第一轮内鬼不得自刀自报，违者直接算违宪。"
+    highlight_boost: "高"
+
+# 3. 高频黑话词典
+slang_glossary:
+  金水: "某玩家强保另一名玩家为绝对好人"
+  拍死: "强势指控某玩家必为内鬼，要求全票投出"
+  拍警: "拍紧急会议或起跳警长身份"
+  违宪: "踩了车队村规，全员起哄"
+  聊爆: "发言逻辑自相矛盾，或小丑故意卖破绽求投"
+  钻管: "进入通风管道（Vent）"
+  刀人: "内鬼击杀玩家"
+  鸡腿: "玩家倒地后的尸体"
+  自爆: "警长误杀好人暴毙，或赌怪/刺客猜错职业当场暴毙"
+  交麦: "顺序麦发言结束，交给下一位存活玩家"
+  过: "顺序麦快速结束发言，交给下一位"
+
+# 4. 车队自定义职业（在 TheOtherUs-Edited 基础职业库之上追加或覆写）
+custom_roles: []
+
+# 5. 地图与房间名（用于字幕术语严格校对）
+custom_maps:
+  - name: "Submerged（潜水艇）"
+    rooms: ["上层甲板", "下层甲板", "上层中庭", "下层中庭", "上层大厅", "下层大厅", "配电室", "蒸馏器房", "过滤室", "医疗室", "通讯室", "保安室", "标本室", "电梯", "氧气面罩"]
+  - name: "The Skeld"
+    rooms: ["餐厅", "电力室", "医疗室", "监控室", "管理室", "导航室", "反应堆", "引擎室", "武器室", "护盾室", "储藏室", "通讯室"]
+  - name: "Polus"
+    rooms: ["办公室", "实验室", "医疗室", "电力室", "标本室", "通讯室", "武器室", "管理室", "空投区", "储藏室"]
+  - name: "Airship"
+    rooms: ["驾驶舱", "军械库", "厨房", "观景台", "医疗室", "金库", "电力室", "档案室", "大厅", "引擎室", "会议室", "休息室"]

@@ -1,0 +1,120 @@
+# 智能 AU 剪辑师 — 配置文件模板（首次启动自动复制为 config/settings.yaml）
+paths:
+  cache_dir: cache
+  output_dir: outputs
+  skills_dir: skills
+  assets_dir: assets
+  crew_profile: config/crew_profile.yaml
+  ffmpeg_bin: ''
+  ffprobe_bin: ''
+
+llm:
+  # 填入你的 OpenAI 兼容接口地址与 API Key（也可在 Web UI「模型与渲染设置」中填写）
+  default_base_url: https://api.openai.com/v1
+  default_api_key: ''
+  timeout_seconds: 240
+  max_retries: 2
+  vlm:
+    base_url: ''
+    api_key: ''
+    model: gpt-4o-mini
+    temperature: 0.1
+  analyst:
+    base_url: ''
+    api_key: ''
+    model: deepseek-chat
+    temperature: 0.2
+  director:
+    base_url: ''
+    api_key: ''
+    model: deepseek-chat
+    temperature: 0.4
+
+vision:
+  segment_scan_fps: 0.5
+  min_match_duration_sec: 90.0
+  action_scan_fps: 2.0
+  meeting_scan_fps: 1.0
+  enable_kill_detection: true
+  kill_pre_pad_sec: 5.0
+  kill_post_pad_sec: 6.0
+  max_kill_vlm_checks_per_match: 12
+  rois:
+    bottom_right_buttons: [0.74, 0.68, 0.99, 0.98]
+    bottom_left_buttons: [0.01, 0.68, 0.24, 0.98]
+    center_banner: [0.18, 0.34, 0.82, 0.66]
+    meeting_grid: [0.09, 0.16, 0.91, 0.8]
+    top_edge_alert: [0.05, 0.0, 0.95, 0.08]
+  thresholds:
+    dark_frame_luma: 22.0
+    button_change_diff: 28.0
+    alert_red_ratio: 0.38
+    meeting_grid_death_diff: 24.0
+
+audio:
+  asr_backend: funasr  # funasr（本地中文模型）或 openai_whisper（云端）
+  device: auto         # auto：有 NVIDIA GPU 自动用 cuda:0，否则平滑回退 cpu
+  sensevoice_model: iic/SenseVoiceSmall
+  enable_diarization: true
+  campp_model: iic/speech_campplus_sv_zh-cn_16k-common
+  multitrack:
+    auto_detect: true
+    game_track_index: 0
+    mic_track_index: 1
+    voice_track_index: 2
+  action_peak_rms_multiplier: 2.4
+  enable_llm_proofread: true
+  proofread_batch_size: 40
+  turn_pass_keywords:
+    - 过
+    - 过了
+    - 下一个
+    - 交麦
+    - 到你了
+    - 轮到
+    - 我说完了
+
+render:
+  width: 1920
+  height: 1080
+  fps: 30
+  video_codec: libx264
+  crf: 20
+  preset: fast
+  audio_bitrate: 192k
+  normalize_loudness: true
+  speedup_factor: 2.0
+  subtitle_font: Microsoft YaHei
+  subtitle_font_size: 46
+  full_recap_target_sec: [300, 480]
+  short_clip_target_sec: [30, 60]
+  max_short_clips_per_match: 3
+  enable_bgm: true
+  bgm_normal_db: -22.0
+  bgm_fastforward_db: -18.0
+  enable_sfx: true
+  sfx_volume_db: -7.0
+  sfx_cooldown_sec: 15.0
+  max_sfx_per_full_recap: 6
+  enable_auto_fastforward_whoosh: false
+  enable_callouts: true
+  enable_bw_effect: true
+  subtitle_mode: smart_dual
+  show_speaker_spotlight: true
+  fastforward_summary_mode: smart
+  max_speedup_factor: 16.0
+  max_fastforward_beat_out_sec: 4.5
+  enable_action_fastforward_summary: true
+  editing_style: auto  # auto | review_commentary | detective_logic | impostor_mastermind | comedy_canteen | fast_highlight
+  enable_zoom_effect: true
+  enable_freeze_frame: true
+  enable_chapter_banners: true
+
+web:
+  host: 127.0.0.1
+  port: 8765
+  job_auto_retry: true
+  job_retry_interval_sec: 180
+  job_max_retries: 3
+  github_repo: ''
+  github_mirror: ''

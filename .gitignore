@@ -1,0 +1,27 @@
+# Python & Virtualenv
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Runtime cache, rendered outputs & release archives
+cache/
+outputs/
+dist/
+*.zip
+*.log
+*.mp4
+*.mkv
+*.wav
+
+# Private user configs & secrets (ONLY commit *.example.yaml templates!)
+.env
+config/settings.yaml
+config/crew_profile.yaml
+
+# Local development drafts & reference dumps
+docs/references/
+implementation_plan.md
+among_us_ai.md

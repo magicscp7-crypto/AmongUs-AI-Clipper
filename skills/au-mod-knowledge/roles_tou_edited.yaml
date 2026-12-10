@@ -1,0 +1,882 @@
+# TheOtherUs-Edited（mxyx-club/TheOtherUs-Edited Lite 分支）官方全量职业与附加词条库
+# 共 116 个官方汉化角色与词条，按当前对局出场与语音提及动态注入，避免上下文膨胀与规则串台。
+
+roles:
+- name: 伪装者
+  aliases:
+  - Impostor
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 破坏并击杀所有人；哈哈~白板红狼!
+  highlight_triggers: []
+- name: 混沌
+  aliases:
+  - Glitch
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 变换你的外形；在行动阶段可以选择玩家并变形为对方一段时间。 还可以骇入封锁目标的技能，持续一段时间。
+  highlight_triggers: []
+- name: 狼之主
+  aliases:
+  - Alpha Wolf
+  - WolfLord
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 在会议中强制击杀一人；在会议中可以揭示身份，获得一次在会议中击杀玩家的机会。且无法被猜测 同时，如果狼之主使用赌怪能力则本轮会议无法揭示身份。
+    （猎杀和赌怪一次会议只能用一个能力）
+  highlight_triggers: []
+- name: 炸弹狂
+  aliases:
+  - Demolitionist
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 给其它玩家塞炸弹；给其他人一个炸弹，炸弹将在几秒后激活。 拿到炸弹的玩家需要在一定时间内且进会议前将炸弹传递给他人， 否则自己死亡。 根据房间设置：炸弹可以传递回炸弹狂手中
+  highlight_triggers: []
+- name: 入殓师
+  aliases:
+  - Mortician
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 调查被击杀者的职业；可以得知被你击杀的玩家身份。 注：附加能力的入殓师与主职业的入殓师冲突， 当附加能力的入殓师开启时，自动禁用主职业的入殓师
+  highlight_triggers: []
+- name: 职业杀手
+  aliases:
+  - Professional
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 击杀玩家时会隐藏尸体；分配阵营：伪装者 击杀玩家时不会留下尸体，但是船员经过尸体位置时会自动报警。 注：附加能力的专业杀手与主职业的专业杀手冲突，
+    当附加能力的专业杀手开启时，自动禁用主职业的专业杀手
+  highlight_triggers: []
+- name: 肢解者
+  aliases:
+  - Butcher
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 将尸体分解后分散到其它地方；击杀其他玩家后可以使用肢解技能。 肢解后会在其它位置出现数个该玩家的尸体。 注：该技能每回合只能使用一次，且每位玩家看到的被肢解尸体位置都不一致。
+    但肢解前的尸体仍会留在原地。
+  highlight_triggers: []
+- name: 模仿者
+  aliases:
+  - Mimic
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 夺走第一个被你击杀船员的职业；击杀部分船员时可以窃取他们的身份，获得他们的能力。 注：赌怪仍然可以猜测窃取后的身份！
+  highlight_triggers: []
+- name: 隐蔽者
+  aliases:
+  - Camouflager
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 隐藏在他人之中；开启技能后所有人进入小黑人状态。
+  highlight_triggers: []
+- name: 管道工
+  aliases:
+  - Miner
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 制造管道；可以挖掘管道
+  highlight_triggers: []
+- name: 抹除者
+  aliases:
+  - Eraser
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 抹去敌人的职业；可以抹去目标职业。使其变成白板船员，使用技能后需过一轮会议生效。
+  highlight_triggers: []
+- name: 吸血鬼
+  aliases:
+  - Vampire
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 撕咬敌人造成延迟击杀；被吸血的玩家在几秒后暴毙。 吸血鬼出现概率不为0%时会为所有玩家发放大蒜， 开局每人获得一个大蒜，在大蒜范围内， 吸血鬼只能直接出刀而不能吸血（延迟刀）。
+  highlight_triggers: []
+- name: 清理者
+  aliases:
+  - Janitor
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 清理尸体；可以对尸体使用清理技能，清理后尸体会消失。 使用清理后击杀按钮也会同步进入冷却。
+  highlight_triggers: []
+- name: 送葬者
+  aliases:
+  - Undertaker
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 拖拽尸体，掩埋命案；可以对尸体进行移动，根据房间设置，移动速度可能更慢。
+  highlight_triggers: []
+- name: 木偶师
+  aliases:
+  - Marionette
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 放置木偶，并可以随时交换位置；木偶师可以放置一个木偶，木偶的可见性由房主设置。 按左边的shift键可以切换功能键 在木偶有效时间内， 木偶师可以随时查看木偶的周围情况，并可以交换自己与木偶的位置。
+  highlight_triggers: []
+- name: 术士
+  aliases:
+  - Warlock
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 使用术法击杀第三人；术士对目标下咒后， 可以通过该目标对目标身边的人进行远程击杀， 使用术士技能击杀后一段时间内无法移动。 术士击杀，死者表现为原地死亡。
+  highlight_triggers: []
+- name: 骗术师
+  aliases:
+  - Trickster
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 放置惊吓盒并使黑暗降临；可以在地图上放置骗术盒，过一轮会议后生效。 放满三个盒子后可以熄灯一段时间， 此关灯状态不属于紧急任务，无法被修复。
+    骗术盒可以当做管道使用。
+  highlight_triggers: []
+- name: 赏金猎人
+  aliases:
+  - Bounty Hunter
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 追捕你的赏金目标；赏金猎人通过击杀特定目标可以获得较短的击杀CD 无法被绝境者加成
+  highlight_triggers: []
+- name: 恐怖分子
+  aliases:
+  - Terrorist
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 炸死所有敌人!；爆破模式：在地上放置大型炸弹，一段时间后激活， 激活后会进入较长时间的爆炸倒计时， 倒计时期间玩家可以在炸弹附近进行拆弹，拆弹时需要一段时间，
+    如果倒计时结束则将范围内所有玩家击杀 （不分敌我，包括爆破手自己）。 炸弹激活后炸弹爆炸范围内的地面会出现范围提示 初始状态为白色，会逐渐变为红色直到爆炸。
+    自爆模式：使用技能时会直接爆炸，将范围内的玩家全部击杀，包括自己。 注：无法击杀被保护玩家以及小孩
+  highlight_triggers: []
+- name: 勒索者
+  aliases:
+  - Blackmailer
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 勒索其他玩家使其无法发言；会议外可以勒索一名玩家，使其会议时无法发言。
+  highlight_triggers: []
+- name: 女巫
+  aliases:
+  - Witch
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 对敌人下咒；拥有诅咒能力，被诅咒的人会议上会显示女巫标记， 会议结束后死亡（除非女巫被投或者死亡） 如果 "驱逐女巫可拯救被诅咒者" 选项为关时，
+    只有女巫被赌怪猜测而死才能拯救被诅咒玩家。
+  highlight_triggers: []
+- name: 忍者
+  aliases:
+  - Ninja
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 标记目标并闪现击杀；忍者可以标记目标， 在这之后可以随时瞬移到目标旁边击杀目标。 击杀后会获得一段时间的隐身， 并且原地和被击杀的位置都会留下一圈绿色的叶子，
+    一段时间后叶子消失。
+  highlight_triggers: []
+- name: 悠悠球
+  aliases:
+  - Yo-Yo
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 标记位置后可以瞬移一次后再回到原点；可以标记一个位置，使用技能后会瞬移到标记点， 技能有持续时间，持续时间结束后将再瞬移回传送前的位置。
+    拥有随身管理地图。
+  highlight_triggers: []
+- name: 邪恶的设陷师
+  aliases:
+  - Evil Trapper
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 放置陷阱击杀船员！；能够放置多个陷阱，放置后，陷阱将在特定的时间后激活。 如果玩家离陷阱太近，玩家就会被陷阱卡住。 在一段时间后，如果没有人来营救被困玩家，他就会死亡。
+    （营救方式：其他玩家再次踩到陷阱即可） 特定范围内的每个人都会听到被困玩家被陷阱击杀的声音。
+  highlight_triggers: []
+- name: 赌徒
+  aliases:
+  - Gambler
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 击杀冷却会根据你的每次击杀变化；每次击杀，下一次击杀冷却会随机变化。 注：赌徒无法获得绝境者
+  highlight_triggers: []
+- name: 掷弹兵
+  aliases:
+  - Grenadier
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 使用技能致盲周围的非队友玩家；可以使用技能闪瞎附近的非红狼玩家，被闪到的玩家名称会变黑。 队友按照房间设置也可以得知哪些玩家被影响。
+  highlight_triggers: []
+- name: 快枪手
+  aliases:
+  - Quickdraw
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 存下子弹, 等待时机击杀玩家；可以在击杀冷却完毕后手动存下子弹，存入的子弹有上限。 随时可以取出子弹，取出子弹后会将击杀按钮重置冷却。
+  highlight_triggers: []
+- name: 狂战士
+  aliases:
+  - Berserker
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 蓄力！斩杀！；狂战士在击杀时会狂暴，击杀玩家后可在极短时间内无限制多次击杀。 初始的持续时间为0.1s，在击杀冷却完毕后会开始蓄力， 蓄力时间越长，击杀持续时间越长。
+  highlight_triggers: []
+- name: 狱卒
+  aliases:
+  - Gaoler
+  faction: 内鬼
+  archetype: 内鬼
+  mechanics: 囚禁敌人，保护队友；狱卒可以在会议开始时一段时间内选择一名玩家关押， 被关押的玩家不知道自己被关押，反而在伪装者阵营视角 有灰色的#提示其被关押，被关押者票权固定为0。
+    同时，以下职业的会议能力失效，不与投票相关的发动会有提示 市长，检察官，大神官，换票师，典狱长，污点证人 同时其拥有一个可以在局外随时查看的管理地图，根据设置
+    队友可在其死后继承
+  highlight_triggers: []
+- name: 幸存者
+  aliases:
+  - Survivor
+  faction: 中立
+  archetype: 中立
+  mechanics: 活到最后就算胜利 !；存活到游戏结束即可跟随其它阵营胜利 以房间设置为准，幸存者可能拥有防弹衣和空包弹技能。 防弹衣在开启期间，无法被击杀，杀手击杀时会进入较短的冷却。
+    空包弹可以让目标下一次无法正常击杀。
+  highlight_triggers: []
+- name: 失忆者
+  aliases:
+  - Amnesiac
+  faction: 中立
+  archetype: 中立
+  mechanics: 回忆死者的记忆获取职业；失忆者能知晓尸体的位置， 通过找到尸体并回忆获得尸体的职业。
+  highlight_triggers: []
+- name: 小丑
+  aliases:
+  - Jester
+  - 呆呆鸟
+  faction: 中立
+  archetype: 中立
+  mechanics: 想办法驱逐自己；在会议中被驱逐即可胜利
+  highlight_triggers: []
+- name: 秃鹫
+  aliases:
+  - Vulture
+  faction: 中立
+  archetype: 中立
+  mechanics: 吃鸡腿咯~；秃鹫知晓尸体位置，通过吞噬一定数量尸体后获得胜利。
+  highlight_triggers: []
+- name: 律师
+  aliases:
+  - Lawyer
+  faction: 中立
+  archetype: 中立
+  mechanics: 为客户辩驳帮助胜利；律师的任务是帮助客户赢得胜利。 会议上，客户被投时律师也会死亡。 其他情况下客户死亡，律师会变成起诉人。
+  highlight_triggers: []
+- name: 处刑者
+  aliases:
+  - Executioner
+  faction: 中立
+  archetype: 中立
+  mechanics: 投出你的放逐目标；处刑对象在会议中被投出即可胜利。 处刑对象死亡，处刑者变为起诉人。 以房间设置为准，处刑目标在被招募时处刑者可能会变为律师
+  highlight_triggers: []
+- name: 起诉人
+  aliases:
+  - Pursuer
+  faction: 中立
+  archetype: 中立
+  mechanics: 活下去！；起诉人的任务是活下去就算赢 起诉人可以给其他玩家塞空包弹， 空包弹可以给带刀职业的下一刀击杀无效。
+  highlight_triggers: []
+- name: 打工仔
+  aliases:
+  - Mercenary
+  - PartTimer
+  faction: 中立
+  archetype: 中立
+  mechanics: 向老板提交简历以跟随对方获胜；打工仔可以在行动阶段选择一位玩家打工，胜利条件和打工对象一致。 若在打工仔存活时，打工对象死亡，打工仔可以寻找一名其他玩家打工。
+    若打工仔一段时间内没有选择玩家打工，打工仔会穷死。 打工仔死亡后，打工对象不会再发生变化，仍然可以跟随打工对象获胜。
+  highlight_triggers: []
+- name: 豺狼
+  aliases:
+  - Jackal
+  faction: 中立
+  archetype: 中立
+  mechanics: 杀死所有人；豺狼具有击杀能力，胜利条件为杀死所有其他玩家。 根据房间设置，豺狼可以选择一名玩家，将其招募为跟班 豺狼还有概率获得隐身技能。
+  highlight_triggers: []
+- name: 跟班
+  aliases:
+  - Sidekick
+  faction: 中立
+  archetype: 中立
+  mechanics: 帮助豺狼获得胜利；在豺狼对一名玩家使用招募技能时出现， 被招募的玩家变成跟班，加入豺狼阵营， 胜利条件变为杀死所有其他玩家。 根据房间设置，豺狼死亡时，跟班可能晋升为豺狼，
+    甚至可能进一步获得招募新的跟班的权利。
+  highlight_triggers: []
+- name: 巴甫洛夫
+  aliases:
+  - Pavlov (Owner)
+  faction: 中立
+  archetype: 中立
+  mechanics: 狗中毒.mp3；巴甫洛夫可以驯化其他玩家为巴甫洛夫的狗。 需要将所有其他玩家击杀才能胜利。 在一局游戏中，只能同时存在一条狗， 狗死亡后巴甫洛夫才能驯化下一位玩家，驯化有次数限制。
+    巴甫洛夫还可以拥有摇铃技能： 使用摇铃后游戏中的狗击杀技能会加快冷却。 在巴甫洛夫死亡后，存活的狗有可能会获得狂化效果： 击杀CD大幅减少，并且会在一段时间内自杀。
+  highlight_triggers: []
+- name: 巴甫洛夫的狗
+  aliases:
+  - Pavlov (Dog)
+  faction: 中立
+  archetype: 中立
+  mechanics: 乖狗狗在哪？乖狗狗在这！；被巴甫洛夫招募而出现的职业，需要配合巴甫洛夫击杀所有玩家才能胜利。 根据房间设置：在巴甫洛夫死亡后，存活的狗有可能会获得狂化效果：
+    击杀CD大幅减少，并且会在一段时间内自杀。
+  highlight_triggers: []
+- name: 感染者
+  aliases:
+  - The Infected
+  faction: 中立
+  archetype: 中立
+  mechanics: 感染并击杀其他玩家获得胜利；感染者击杀玩家时，如果对方为击杀相关职业会直接击杀对方，如果对方为 船员或非击杀相关职业则会将目标变为感染者。
+    感染者有最大数量和同时存在数量的限制，请注意！ 如果感染者数量达到最大时，使用击杀技能时都会击杀对方。
+  highlight_triggers: []
+- name: 污点证人
+  aliases:
+  - Witness
+  faction: 中立
+  archetype: 中立
+  mechanics: 让大家猜谁是真凶；污点证人进入会议时会得知当前报告尸体的凶手 在会议开始的30秒内(可设置)需要选择向所有玩家标记凶手 会议结束后会根据以下条件加分，达成一定分数可以独自胜利。
+    加分条件有以下两种： 标记的玩家不是凶手，但是被其他玩家驱逐 标记的玩家是凶手，但是没有被驱逐 另外，根据设置，目标在会议中意外死亡也有可能会加分 职业创意来自：尕丶天堂
+  highlight_triggers: []
+- name: 隐身人
+  aliases:
+  - Phantom
+  faction: 中立
+  archetype: 中立
+  mechanics: 嘿！你的小可爱突然出现啦
+  highlight_triggers: []
+- name: 纵火狂
+  aliases:
+  - Arsonist
+  - 纵火犯
+  faction: 中立
+  archetype: 中立
+  mechanics: 燃烧吧，都给我化成灰烬；可以给玩家涂油，随时可以在已涂油的目标附近点火。 点火时会同时击杀所有已涂了油的玩家！（无视各种保护强制击杀） 另外，纵火狂的技能选中距离会比其他玩家更长。
+    根据设置，在仅剩纵火狂一名杀手玩家时可以在会议结束后移除点火的冷却。
+  highlight_triggers: []
+- name: 月下狼人
+  aliases:
+  - Werewolf
+  faction: 中立
+  archetype: 中立
+  mechanics: 暴走并杀死其他的玩家；月下狼人可以使用技能进入一段时间的狂暴状态。 狂暴状态下，击杀CD为3秒。
+  highlight_triggers: []
+- name: 身份窃贼
+  aliases:
+  - Parasite
+  faction: 中立
+  archetype: 中立
+  mechanics: 通过击杀或猜测窃取对方职业；身份窃贼可以击杀任何带刀职业，并夺取他们的职业。包括跟班、巴甫洛夫等。 如果目标并非带刀职业则会自杀。 在赌怪模式中，身份窃贼可以通过猜测带刀的玩家获得身份
+  highlight_triggers: []
+- name: 天启
+  aliases:
+  - Juggernaut
+  faction: 中立
+  archetype: 中立
+  mechanics: 减少CD，杀光所有人；每次击杀会让自己的击杀cd减少5秒， 直到最后击杀cd会减少至0
+  highlight_triggers: []
+- name: 末日预言家
+  aliases:
+  - Doomsayer
+  faction: 中立
+  archetype: 中立
+  mechanics: 观察其他玩家，并在会议时刺杀他们；行动阶段可以揭示其他玩家，进入会议后可以在聊天栏查看揭示结果 末日预言家需要从揭示的职业中找出该玩家的正确职业，并在会议中刺杀。
+    刺杀失败不会导致自己死亡，但本次会议无法再次刺杀。 刺杀成功可以刷新能力， 可以继续在本轮会议中刺杀下一位玩家。 末日预言家的揭示技能有两种模式（难度），可由房主设置：
+    -从模组全部职业池中随机职业+目标职业（困难） -从场上已有的职业池中随机职业+目标职业（简单） 末日…
+  highlight_triggers: []
+- name: 魅魔
+  aliases:
+  - Akujo
+  faction: 中立
+  archetype: 中立
+  mechanics: 招募真爱和备胎并且活下去！；需要在限定时间内招募真爱与备胎，否则会自杀。 魅魔如果招募了恋人（无论真爱或备胎）都会改变恋人关系， 而恋人的另一方会因为恋人被夺而自杀。
+    会议中可以使用“号召”技能，强制本轮投票时真爱与备胎和魅魔投同一位玩家 全局一次性技能，真爱和备胎不会知道本轮投票已被号召。 魅魔的胜利条件与恋人一致， 真爱可设置为不跟随原有阵营获胜，
+    或可设置为真爱为船员时可跟随船员胜利
+  highlight_triggers: []
+- name: 鹈鹕
+  aliases:
+  - Pelican
+  faction: 中立
+  archetype: 中立
+  mechanics: 将所有玩家吞入肚子里；行动阶段鹈鹕可以吞噬玩家，如果在进入会议前被其他玩家击杀， 则该轮被吞噬的玩家会在鹈鹕位置复活。 特殊能力：鹈鹕每回合的第二次及之后的吞噬冷却会变短，进入会议后重置。
+    注：鹈鹕吃掉玩家时仍然会触发死亡事件。
+  highlight_triggers: []
+- name: 乐队主唱
+  aliases:
+  - Band Leader
+  faction: 中立
+  archetype: 中立
+  mechanics: 寻找乐队成员获得胜利；乐队主唱需要寻找三位乐队成员，招募不会影响玩家的职业与阵营。标记 在成立之前不会向队员完全显示。每次进入会议时会进行判断是否能成立乐队。
+    成立需要三位成员同属与一个类型（三位需同属与船员、红狼或中立）。 在乐队成立之前，乐队主唱可以在会议外踢出成员，且游戏结束时仍然未成立 乐队则无法胜利。乐队成立后固定胜利条件和成员，无法变更(除非主唱消失)
+    乐队成立后，乐队的胜利条件变更为： 船员阵营：船员胜利后乐队主唱跟随…
+  highlight_triggers: []
+- name: 薛定谔的猫
+  aliases:
+  - Schrödinger's Cat
+  faction: 中立
+  archetype: 中立
+  mechanics: 被击杀时会加入他们！；薛定谔的猫被其他玩家击杀后，可以加入对方阵营。 以下职业功能将按照房间设置决定： 薛定谔的猫不允许被赌怪猜测； 非船员阵营会获得击杀技能；
+    允许被击杀多次且加入对方阵营。
+  highlight_triggers: []
+- name: 复仇者
+  aliases:
+  - Avenger
+  faction: 中立
+  archetype: 中立
+  mechanics: 为你的恋人复仇！；两位恋人中如果其中一位恋人被其它玩家击杀时，另一位有概率会变为复仇者。 变为复仇者之后需要为恋人复仇后才能带死去的恋人胜利！
+    如果复仇期间目标死亡时，复仇者可能会自杀或者变为 ( 小丑 | 失忆者 | 幸存者 )
+  highlight_triggers: []
+- name: 窥天者
+  aliases:
+  - Soul Sight
+  faction: 中立
+  archetype: 中立
+  mechanics: 以自杀的状态进入会议得分；窥天者可以自杀窥探天意一段时间，持续时间结束后会自动复活。 在以死亡状态进入会议时得1分，得x分可以跟随场上阵营获胜。
+    如果尸体被吃掉则无法复活和得分。 职业创意：吃蛋挞的折棒
+  highlight_triggers: []
+- name: 船员
+  aliases:
+  - Crewmate
+  faction: 船员
+  archetype: 船员
+  mechanics: 发现并驱逐伪装者；哈哈~白板船员！
+  highlight_triggers: []
+- name: 侠客
+  aliases:
+  - Vigilante
+  faction: 船员
+  archetype: 船员
+  mechanics: 在会议上刺杀坏人；侠客属于强力船员，具有会议上猜测别人职业的能力，猜对则对方死亡， 猜错了，侠客自己死亡。 注：赌怪模式中不会出现侠客与刺客
+  highlight_triggers: []
+- name: 市长
+  aliases:
+  - Mayor
+  faction: 船员
+  archetype: 船员
+  mechanics: 用你的权力帮助船员；市长属于强力职业，本模组市长模式由房主设置为准： 固定票数： -在会议中固定有x票， -如果房主开启了允许切换投票数量，则允许在1票或x票切换。
+    揭示模式： -默认情况下只有1票，可以在会议中揭示(公开)自己的身份，从而获得x票。 -另外，揭示身份后，视野会大幅缩小。 存票模式： -每次会议开始时都会获得一定的票数，可以在投票时投出对应的票。
+    -存下的票有上限，会议中可以一次性投出的票也有上限。 -注：投票后不允…
+  highlight_triggers: []
+- name: 检察官
+  aliases:
+  - Prosecutor
+  faction: 船员
+  archetype: 船员
+  mechanics: '在会议驱逐一个你认为可疑的玩家！；检察官属于强力船员，可以强制驱逐一名玩家，每局游戏只能使用一次。 在会议中左下角中新增 “起诉” 按钮，
+    按下按钮后本次会议其他玩家的所有投票被无效， 并且强制匿名投票，无法被窥视。 按房间设置：如果驱逐了船员（包括善良中立）则检察官会自杀。 （注：在检察官的会议中:
+    检察官无法跳过，如果会议结束时仍然不投票则本次会议无效，“起诉” 技能保留）'
+  highlight_triggers: []
+- name: 星门缔造者
+  aliases:
+  - Portalmaker
+  faction: 船员
+  archetype: 船员
+  mechanics: 筑[星]之门；星门缔造者可以在地图上放置两道传送装置， 传送装置完成后，所有人都可以通过传送装置进行传送。 其他玩家乘坐星门时，星门缔造者进入会议后可以收到星门日志。
+    根据房间设置：星门缔造者可以随时随地使用自己的星门传送。 会议中可在聊天框查看星门日志
+  highlight_triggers: []
+- name: 工程师
+  aliases:
+  - Engineer
+  faction: 船员
+  archetype: 船员
+  mechanics: 维修飞船；工程师拥有使用通风管道的能力，也能远程一键修复破坏。 根据房间设置：红/蓝 狼可以得知工程师是否在管道内，即全场管道冒蓝光。
+  highlight_triggers: []
+- name: 警长
+  aliases:
+  - Sheriff
+  faction: 船员
+  archetype: 船员
+  mechanics: 毙了伪装者；警长属于强力船员，是船员阵营唯一可以主动刀人的职业。 他的工作是杀死红狼，干翻豺狼等中立坏蛋。 但是警长出刀需谨慎，因为试图击杀船员的话，会使自己死亡。
+  highlight_triggers: []
+- name: 捕快
+  aliases:
+  - Deputy
+  faction: 船员
+  archetype: 船员
+  mechanics: 逮捕伪装者；捕快属于强力船员，是警长的下属，在未成为警长前拥有手铐技能。 捕快可以对目标上拷，使被拷人的技能、击杀、 报警按钮在被点击的时候封锁几秒。
+    警长死亡后，捕快可以晋升为警长
+  highlight_triggers: []
+- name: 典狱长
+  aliases:
+  - Jailor
+  faction: 船员
+  archetype: 船员
+  mechanics: 囚禁可疑的玩家；你可以在行动阶段选择一位玩家监禁，进入会议后会将目标玩家监禁。 目标在会议中发送的消息只会被典狱长接收，其他玩家无法看到，
+    但典狱长可以使用 [/jail text] 指令与被监禁者私聊。 典狱长可以在会议中处决被监禁玩家，但如果处决了船员，将永久失去技能。
+  highlight_triggers: []
+- name: 摄梦人
+  aliases:
+  - Dreamcatcher
+  - Dream Catcher
+  - Dreamweaver
+  faction: 船员
+  archetype: 船员
+  mechanics: 让玩家进入梦里，保护对方；摄梦人可以使用梦游技能保护玩家 。会议结束后梦游状态失效。 被梦游的玩家会议外可以抵挡击杀，会议内可以防止赌怪刺杀和驱逐。
+    但是如果摄梦人在梦游期间死亡，会连带被梦游的玩家一起死亡。 （会议中摄梦人自杀并不会导致被梦游的玩家死亡） 如果摄梦人连续两回合梦游同一位玩家，第二次梦游会直接击杀目标。
+    可选项：会议外一次性保护（只可以抵挡一次击杀，会议内不变）
+  highlight_triggers: []
+- name: 保镖
+  aliases:
+  - Bodyguard
+  faction: 船员
+  archetype: 船员
+  mechanics: 用自己的生命保护他人；保镖可以保护一名对象。 当被保护对象被刀时会被保镖保护，而保镖和凶手会同时死亡。 根据房间设置，触发保镖保护的时候全场会闪棕色的光。
+  highlight_triggers: []
+- name: 传送师
+  aliases:
+  - Jumper
+  faction: 船员
+  archetype: 船员
+  mechanics: 放置锚点并传送；传送师可以标记一个地方，之后可以随时点击传送回到标记点。 传送师也可以随时更改标记点。 传送有次数限制，以房间设置为准。
+  highlight_triggers: []
+- name: 侦探
+  aliases:
+  - Detective
+  faction: 船员
+  archetype: 船员
+  mechanics: 检查足迹并检验尸体；侦探可以看到脚印和对应的颜色。 此外，侦探报警可以在聊天框获得尸检报告， 在尸体死亡极短时间内报警可以知道凶手职业，
+    在尸体死亡的一段时间内报警可得知凶手具体阵营。
+  highlight_triggers: []
+- name: 老兵
+  aliases:
+  - Veteran
+  faction: 船员
+  archetype: 船员
+  mechanics: 时刻警惕，反弹！；老兵属于强力船员，可以使用技能进入警戒状态， 当他们处于警戒状态时，所有与之交互 （包括击杀、招募、追踪、套盾、纵火、上拷等交互技能）
+    玩家都将被反弹死。
+  highlight_triggers: []
+- name: 法医
+  aliases:
+  - Medic
+  faction: 船员
+  archetype: 船员
+  mechanics: 保护船员；法医可以给目标套盾，被套盾的人无法被击杀。 此外，法医报警可以获得尸检报告， 在尸体死亡极短时间内报警可以知道凶手名称， 在尸体死亡的一段时间内报警可得知凶手颜色深浅
+  highlight_triggers: []
+- name: 换票师
+  aliases:
+  - Swapper
+  faction: 船员
+  archetype: 船员
+  mechanics: 交换票数；换票师可以在会议期间交换两名玩家身上的票数。 更多的换票次数可以通过做任务获得。
+  highlight_triggers: []
+- name: 灵媒
+  aliases:
+  - Seer
+  faction: 船员
+  archetype: 船员
+  mechanics: 感知死亡；灵媒可以感知死亡，有玩家死亡时，屏幕会闪光。 此外，根据房间设置，灵媒可以看见死亡位置的魂
+  highlight_triggers: []
+- name: 黑客
+  aliases:
+  - Hacker
+  faction: 船员
+  archetype: 船员
+  mechanics: 黑入飞船探查他人踪迹；黑客可以远程使用生命检测议和管理室地图， 使用黑入技能后，管理室地图可显示颜色， 生命检测仪能显示具体死亡时间。 技能使用期间，黑客无法移动。
+  highlight_triggers: []
+- name: 追踪者
+  aliases:
+  - Tracker
+  faction: 船员
+  archetype: 船员
+  mechanics: 跟踪可疑玩家；追踪者开启技能后一段时间，会有箭头指向尸体， 时间结束后，箭头消失。 此外，追踪者还可以对一名玩家插入追踪器， 屏幕上将始终有一个箭头指向被跟踪人。
+  highlight_triggers: []
+- name: 告密者
+  aliases:
+  - Snitch
+  faction: 船员
+  archetype: 船员
+  mechanics: 完成任务揭示内鬼；告密者做完所有任务后，可以知晓场上所有邪恶阵营的方向。 当告密者距离目标任务数仅剩最后一个任务时将向被揭示的玩家发出警告，
+    被揭示玩家将有箭头持续指向告密者。 根据设置，可以根据降降低自己的任务目标数 注：告密者被发现时无法被猜测死亡。 可选是否在会议中查看邪恶阵营玩家与详细职业。
+  highlight_triggers: []
+- name: 预言家
+  aliases:
+  - Prophet
+  faction: 船员
+  archetype: 船员
+  mechanics: 通过预言揭示对方阵营；可以在行动阶段揭示玩家的阵营，绿名则代表善良， 红名则代表邪恶或者为带刀船员（可设置）。 房主可调整 击杀型船员、善良中立、邪恶中立、杀手中立
+    是否为红名。
+  highlight_triggers: []
+- name: 情报师
+  aliases:
+  - Informant
+  faction: 船员
+  archetype: 船员
+  mechanics: 在会议上通过投票获取对方的信息；在会议中投票给查验目标， 下一轮会议开始时即可获得投票目标的阵营信息。
+  highlight_triggers: []
+- name: 卧底
+  aliases:
+  - Spy
+  faction: 船员
+  archetype: 船员
+  mechanics: 潜伏起来，找出内鬼；在红狼视野中，卧底名字和红狼队友一样显示为红色。 当一局游戏存在卧底时，红狼可以击杀队友。
+  highlight_triggers: []
+- name: 保安
+  aliases:
+  - Security Guard
+  faction: 船员
+  archetype: 船员
+  mechanics: 封锁管道并安放监控；保安可以封锁通风管道，和放置监控。 在下轮会议结束后生效， 且所有人都能看见封锁装置和监控装置。 做任务能够提升保安使用技能的次数。
+  highlight_triggers: []
+- name: 炼金术师
+  aliases:
+  - Alchemyst
+  faction: 船员
+  archetype: 船员
+  mechanics: 对亡魂通灵，获取信息并凝练子弹；会议结束后，可以在上轮死亡玩家的死亡地点对灵魂通灵。 进入会议后可以在对话框中得到死者相关信息，有一定概率会获得额外信息。
+    通灵一定次数后，可获得一次无责任击杀。 该击杀只在当轮保留，但可通过存弹跨轮次保留。
+  highlight_triggers: []
+- name: 设陷师
+  aliases:
+  - Trapper
+  faction: 船员
+  archetype: 船员
+  mechanics: 放置陷阱获取信息；设陷师可以在地图上放置陷阱， 当有两名玩家都踩中陷阱时， 进入会议后对话框将显示他们的 ( 职业/阵营/名称 ) 。 当有人踩中夹子时，陷阱师会有箭头指向被踩的夹子。
+  highlight_triggers: []
+- name: 大神官
+  aliases:
+  - Arbiter
+  faction: 船员
+  archetype: 船员
+  mechanics: 审判他人罪孽的轻重；可以在会议中选择两位玩家挂上天平，所有玩家只能在这两位玩家中投票。 在特殊会议中，如果平票则同时驱逐两位玩家。 如果其中一位玩家死亡（例如被赌死），则直接跳过投票环节直接驱逐另一位被挂上天平的玩家。可以在会议中选择两位玩家挂上天平，所有玩家只能在这两位玩家中投票。
+    在特殊会议中，如果平票则同时驱逐两位玩家。 如果其中一位玩家死亡（例如被赌死），则直接跳过投票环节直接驱逐另一位被挂上天平的玩家。
+  highlight_triggers: []
+- name: 牧师
+  aliases:
+  - Redemptor
+  - Priest
+  faction: 船员
+  archetype: 船员
+  mechanics: 给予重生的机会；牧师可以寻找尸体并复活该玩家，且复活时会向所有坏人通知复活位置。 该玩家复活后，所有坏人会有箭头指向该玩家。 牧师拥有三个技能（房主可以禁用前两个技能）：
+    启示：使用后会随机指向场上的一个尸体，没有尸体则没有箭头。 祈祷：需要在尸体旁使用，祈祷需要持续一定的时间，且会向所有坏人 通知牧师的位置，祈祷完成后会将该尸体所属的玩家复活。
+    如果祈祷被打断则复活失败！每回合只能使用一次。 殉道：需要在尸体旁使用：使用技能后会自…
+  highlight_triggers: []
+- name: 神谕者
+  aliases:
+  - Oracle
+  faction: 船员
+  archetype: 船员
+  mechanics: 招募信徒，在会议时保护他并获得信息；会议外选定一位信徒，每次进会议时都会获得邪恶阵营的信息。 神谕者会在会议中保护信徒，使其不会在会议中被驱逐。
+    神谕者死亡后会揭示信徒的阵营，有概率是错误的。
+  highlight_triggers: []
+- name: 刺客
+  aliases:
+  - Assassin
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 生命就是一场豪赌！；分配阵营：伪装者 刺客使红狼具有会议上猜测别人职业的能力。 所有刺客拥有共享的猜测次数。 注：赌怪模式中不会出现侠客与刺客
+  highlight_triggers: []
+- name: 恋人
+  aliases:
+  - Lover
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你坠入了爱河；执子之手，与子共生。 恋人如果有任何一方被击杀，另一方也会一起死亡。 当恋人中有一方并非船员时并且恋人存活， 则不会计算该玩家的任务进度。
+    剩余3名玩家时并且两名玩家为恋人时， 恋人将直接独自获胜。
+  highlight_triggers: []
+- name: 分散者
+  aliases:
+  - Disperser
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 分散所有人；分配阵营：伪装者 分散者可以打乱当前所有玩家位置。
+  highlight_triggers: []
+- name: 迷乱旋涡
+  aliases:
+  - Vortex
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 干扰船员信息；分配阵营：伪装者 存活时会干扰部分信息类船员职业，查验结果会被反转， 尸检报告的死亡时间也会受到一定的干扰。 另外根据设置，存活时如果会议累计跳过n次红狼方可直接获胜。
+    注：干扰对被法医保护的玩家不生效。 目前的干扰会影响的职业有：预言家、情报师、设陷师， 尸检类职业：法医、侦探。
+  highlight_triggers: []
+- name: 专业刺客
+  aliases:
+  - Professional
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 可以失误一次；分配阵营：伪装者（赌怪） 可以猜错一次职业，对目标猜测错误后，本次会议无法再次猜测该玩家。
+  highlight_triggers: []
+- name: 绝境者
+  aliases:
+  - Last Impostor
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你的击杀冷却会大幅度减少；分配阵营：伪装者 仅剩余一名伪装者时，击杀冷却减少 （目前赏金猎人与赌徒无法无效）
+  highlight_triggers: []
+- name: 溅血者
+  aliases:
+  - Bloody
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 用你的血留下死亡信息；分配阵营：全部玩家 被击杀后，凶手会在地上留下血迹
+  highlight_triggers: []
+- name: 通信兵
+  aliases:
+  - Anchor
+  - 通讯兵
+  - Disperser
+  - Tunneler
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你不会被分散!；分配阵营：全部玩家 会议及分散后，通讯兵会回到会议前和分散前的位置。
+  highlight_triggers: []
+- name: 破平者
+  aliases:
+  - Tie Breaker
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 打破平局；分配阵营：全部玩家 破平者的投票时，票数计为1.5票
+  highlight_triggers: []
+- name: 余波
+  aliases:
+  - Aftermath
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 被击杀时杀手会被动使用一次技能；分配阵营：中立、船员阵营 被击杀后凶手会被动使用一次技能。 其中技能如果需要目标则为杀手自己。 例如： 勒索者击杀余波后会自动勒索自己，
+    清理者击杀余波会自动清理余波的尸体等。
+  highlight_triggers: []
+- name: 诱饵
+  aliases:
+  - Bait
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 击杀你的人会立即报警；分配阵营：全部玩家（可设置为仅船员） 被击杀后凶手自动报警
+  highlight_triggers: []
+- name: 太阳镜
+  aliases:
+  - Sunglasses
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你的视野变得更小；分配阵营：船员 视野会变小
+  highlight_triggers: []
+- name: 火炬
+  aliases:
+  - Torch
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 视野增加，无视熄灯；分配阵营：船员 熄灯时视野不变，并且视野较大。
+  highlight_triggers: []
+- name: 闪电侠
+  aliases:
+  - Flash
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你拥有更快的移动速度!；分配阵营：全部玩家 移速变得更快
+  highlight_triggers: []
+- name: 多线程
+  aliases:
+  - Multitasker
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 交互界面透明；分配阵营：船员 任务界面透明
+  highlight_triggers: []
+- name: 巨人
+  aliases:
+  - Giant
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你拥有更大的体型和较慢的移动速度；分配阵营：全部玩家 体型更大，移速更“慢”
+  highlight_triggers: []
+- name: 小孩
+  aliases:
+  - Mini
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 长大之前没有人能伤害你；分配阵营：全部玩家 18岁之前不可被击杀，但击杀CD双倍。 18岁后可被击杀且击杀CD变短。 此外，小孩被驱逐时，如果小孩为船员则结束游戏（所有玩家失败）
+  highlight_triggers: []
+- name: VIP
+  aliases: []
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 所有人都知道你的死讯；分配阵营：全部玩家 VIP死亡时，所有人都会接收到闪光。 如果房间设置闪光可显示阵营颜色， 则白色闪光代表死者为船员，蓝色代表中立，红色代表红狼。
+  highlight_triggers: []
+- name: 不屈者
+  aliases:
+  - Indomitable
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 无法被猜测；分配阵营：全部玩家 不屈者会议上不会因为猜测而死亡。
+  highlight_triggers: []
+- name: 掘墓人
+  aliases:
+  - Sleuth
+  - Gravedigger
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 报告尸体可知晓死者职业；分配阵营：全部玩家 报警时可以获取所报尸体的职业信息
+  highlight_triggers: []
+- name: 反骨
+  aliases:
+  - Turncoat
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 被内鬼击杀会加入内鬼阵营；分配阵营：船员 被红狼击杀时会立即加入红狼阵营，且失去原有的职业。 （在加入红狼阵营之前还是正常船员，请不要乱来口牙！）
+  highlight_triggers: []
+- name: 胆小鬼
+  aliases:
+  - Blind
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 无法报告尸体；分配阵营：全部玩家 胆小鬼无法报告尸体。
+  highlight_triggers: []
+- name: 窥视者
+  aliases:
+  - Watcher
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你可以知晓所有人的投票情况；分配阵营：全部玩家 会议结束时可以看到具体投票情况。
+  highlight_triggers: []
+- name: 雷达
+  aliases:
+  - Radar
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 得知距离最近的玩家位置；分配阵营：全部玩家 始终有箭头指向离你最近的人
+  highlight_triggers: []
+- name: 隧道工
+  aliases:
+  - Tunneler
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 完成任务可使用管道；分配阵营：船员 做完所有任务后获得使用通风管道的能力
+  highlight_triggers: []
+- name: 执钮人
+  aliases:
+  - Button Barry
+  - 按钮人
+  - Buttoner
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 你可以随时召开紧急会议!；分配阵营：全部玩家 拥有一次远程召开会议的能力
+  highlight_triggers: []
+- name: 变色龙
+  aliases:
+  - Chameleon
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 静止时可隐身；分配阵营：全部玩家 站在原地不动可以逐渐变色隐身，移动后会解除隐身状态。
+  highlight_triggers: []
+- name: 交换师
+  aliases:
+  - Shifter
+  faction: 附加词条
+  archetype: 附加词条
+  mechanics: 与他人交换职业；分配阵营：船员（可设置为中立交换师） 可以在行动阶段与其他玩家交换主职业，交换时名字下方会有黄字提示， 会议结束后生效。
+    如果交换目标不是船员（可以设置），会议结束时会自杀。 （交换完毕后此附加能力消失） 提示：交换师的目的主要是为了继承船员强力职业， 例如在警长死亡前将身份交换。
+    注：玩家死亡不会影响交换效果。
+  highlight_triggers: []
+- name: 阻挠鬼
+  aliases:
+  - Clog
+  faction: 幽灵职业
+  archetype: 幽灵职业
+  mechanics: 让船员动弹不得!；分配阵营：伪装者 可以放置鬼魂阻挠船员行进，障碍物会持续一段时间后消失。
+  highlight_triggers: []
+- name: 灵魂工程师
+  aliases:
+  - Ghost Mechanic
+  faction: 幽灵职业
+  archetype: 幽灵职业
+  mechanics: 弥补生前未能修好飞船的遗憾；分配阵营：船员 在死后可以修复一次破坏
+  highlight_triggers: []
+- name: 怨灵
+  aliases:
+  - Specter
+  faction: 幽灵职业
+  archetype: 幽灵职业
+  mechanics: 我还不想死；分配阵营：无阵营中立（豺狼、巴甫洛夫 以及 律师 无法获得） 死亡后的下一回合可以重新寻找尸体复活，获得该玩家的主职业。 保留自身的附加能力。不能使用自己的的尸体复活
+    注：复活时会消耗一具该玩家的尸体。
+  highlight_triggers: []
+- name: 捣蛋鬼
+  aliases:
+  - Poltergeist
+  faction: 幽灵职业
+  archetype: 幽灵职业
+  mechanics: 尸体会在哪里呢；分配阵营：船员 死亡后有概率成为捣蛋鬼。捣蛋鬼可以移动附近的某一具尸体到自己脚下。 默认范围 x 0.75 (1倍为正常报告范围)
+  highlight_triggers: []
