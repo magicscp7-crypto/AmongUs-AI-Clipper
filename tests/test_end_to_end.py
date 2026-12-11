@@ -1018,7 +1018,7 @@ def test_v6_official_tou_roles_map_topology_and_pov_backfill():
     sub_md = loader.build_map_topology_md("潜水艇（Submerged）")
     assert "镇流器房" in sub_md and "垂直跨层管道" in sub_md
     air_md = loader.build_map_topology_md("Airship")
-    assert "单向管道" in air_md and "档案室" in air_md
+    assert "单向移动平台" in air_md and "档案室" in air_md
 
     # 3. Video-driven POV detection (works for ANY player's recording, never hardcoded to crew.players[0]!)
     # Path A: Visual center-character ID detected as "TouKa" -> backfills role from end_summary

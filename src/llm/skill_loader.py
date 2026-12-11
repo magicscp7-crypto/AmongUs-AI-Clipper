@@ -126,11 +126,19 @@ class SkillLoader:
                 matched = mp
                 break
         if matched is None:
-            # Fallback: infer from transcript room keywords (e.g., 镇流器房/中庭/面罩 -> Submerged, 间歇室/档案室/军械库 -> Airship)
+            # Fallback: infer from transcript room keywords across all 6 supported maps
             if any(k in haystack for k in ("镇流器房", "下层中庭", "上层中庭", "氧气面罩", "防毒面罩", "潜水艇", "submerged")):
                 matched = next((m for m in maps_list if "submerged" in str(m.get("name", "")).lower()), None)
-            elif any(k in haystack for k in ("间歇室", "军械库", "档案室", "观景台", "飞艇", "airship")):
+            elif any(k in haystack for k in ("间歇室", "间隙室", "军械库", "档案室", "观景台", "飞艇", "airship")):
                 matched = next((m for m in maps_list if "airship" in str(m.get("name", "")).lower()), None)
+            elif any(k in haystack for k in ("真菌岛", "蘑菇岛", "望远镜", "滑索", "迷乱蘑菇", "瞭望台", "矿坑", "fungle")):
+                matched = next((m for m in maps_list if "fungle" in str(m.get("name", "")).lower()), None)
+            elif any(k in haystack for k in ("米拉总部", "通行日志", "停机坪", "doorlog", "mira")):
+                matched = next((m for m in maps_list if "mira" in str(m.get("name", "")).lower()), None)
+            elif any(k in haystack for k in ("波卢斯", "波鲁斯", "样本室", "锅炉房", "地震仪", "运输船", "polus")):
+                matched = next((m for m in maps_list if "polus" in str(m.get("name", "")).lower()), None)
+            elif any(k in haystack for k in ("骷髅船", "护盾室", "导航室", "上引擎", "下引擎", "skeld")):
+                matched = next((m for m in maps_list if "skeld" in str(m.get("name", "")).lower()), None)
         if not matched:
             return ""
 
@@ -154,6 +162,63 @@ class SkillLoader:
                     lines.append(f"- {it}")
         return "\n".join(lines)
 
+    def build_conditional_tou_reference_md(
+        self,
+        relevant_roles: Optional[List[RoleCard]] = None,
+        transcript_text: str = "",
+    ) -> str:
+        """Conditionally inject source-verified TOUE reference tables ONLY when triggered by active roles."""
+        ref_path = self.skills_dir / "au-mod-knowledge" / "tou_reference_tables.yaml"
+        if not ref_path.exists():
+            return ""
+        raw = yaml.safe_load(ref_path.read_text(encoding="utf-8")) or {}
+        role_tokens: Set[str] = set()
+        for rc in (relevant_roles or []):
+            if rc.name:
+                role_tokens.add(rc.name.lower())
+            for a in (rc.aliases or []):
+                if a:
+                    role_tokens.add(str(a).lower())
+        haystack = f"{' '.join(role_tokens)}\n{transcript_text[:4000]}".lower()
+
+        sections: List[str] = []
+
+        # 1. 56-color light/dark lookup table (ONLY when Medic/Alchemyst/Ninja is active/mentioned)
+        ct = raw.get("color_tones") or {}
+        ct_triggers = [str(t).lower() for t in (ct.get("trigger_roles") or [])]
+        if any(t in haystack for t in ct_triggers):
+            lines = ["## 按需激活：TOUE 56色深浅色源码对照表"]
+            if ct.get("note"):
+                lines.append(f"- 说明：{ct['note']}")
+            if ct.get("vanilla_lighter"):
+                lines.append(f"- **原版浅色**：{'、'.join(ct['vanilla_lighter'])}")
+            if ct.get("vanilla_darker"):
+                lines.append(f"- **原版深色**：{'、'.join(ct['vanilla_darker'])}")
+            if ct.get("toue_lighter"):
+                lines.append(f"- **Mod浅色**：{'、'.join(ct['toue_lighter'])}")
+            if ct.get("toue_darker"):
+                lines.append(f"- **Mod深色**：{'、'.join(ct['toue_darker'])}")
+            sections.append("\n".join(lines))
+
+        # 2. Vortox inversion reminder (ONLY when Vortox or affected info roles are active/mentioned)
+        vr = raw.get("vortox_rules") or {}
+        vr_triggers = [str(t).lower() for t in (vr.get("trigger_roles") or [])]
+        if any(t in haystack for t in vr_triggers) and vr.get("summary"):
+            sections.append("## 按需激活：迷乱旋涡（Vortox）信息干扰核验\n" + str(vr["summary"]).strip())
+
+        # 3. Matching mutually exclusive role pairings
+        matched_pairs: List[str] = []
+        for item in (raw.get("blocked_role_pairings") or []):
+            group = [str(x) for x in (item.get("group") or [])]
+            aliases = [str(x) for x in (item.get("aliases") or [])]
+            if any(tok.lower() in role_tokens or tok.lower() in haystack for tok in (group + aliases)):
+                note = str(item.get("note") or "").strip()
+                matched_pairs.append(f"- `{' / '.join(group)}`：{note}")
+        if matched_pairs:
+            sections.append("## 按需激活：本局相关官方互斥职业排除\n" + "\n".join(matched_pairs))
+
+        return "\n\n".join(sections)
+
     def assemble_analyst_system_prompt(
         self,
         pov_role: str,
@@ -166,6 +231,7 @@ class SkillLoader:
             self.read_skill_md("au-mod-knowledge"),
             self.read_skill_md("au-deduction-logic"),
             self.build_map_topology_md(map_name, transcript_text),
+            self.build_conditional_tou_reference_md(relevant_roles, transcript_text),
             self.build_crew_context_md(relevant_roles),
         ]
         return "\n\n---\n\n".join(p for p in parts if p)

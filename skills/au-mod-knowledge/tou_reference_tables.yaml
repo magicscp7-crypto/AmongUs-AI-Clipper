@@ -1,0 +1,85 @@
+# TheOtherUs-Edited (v1.2.9.8–v1.2.9.9) 按需条件注入参考字典
+# 由 SkillLoader.build_conditional_tou_reference_md() 按当前对局出场/提及职业动态按需注入，避免 Token 膨胀。
+
+color_tones:
+  trigger_roles: ["法医", "Medic", "炼金术师", "Alchemyst", "忍者", "Ninja"]
+  note: "用于法医尸检、炼金术师亡灵低语与忍者落叶深浅色核验（若房主开启 randomLigherPlayer 随机深浅色，则深浅色与外观脱钩）。"
+  vanilla_lighter: ["粉(Pink)", "橙(Orange)", "黄(Yellow)", "白(White)", "青(Cyan)", "亮绿/酸橙(Lime)", "玫粉(Rose)", "香蕉黄(Banana)", "珊瑚红(Coral)"]
+  vanilla_darker: ["红(Red)", "蓝(Blue)", "绿(Green)", "黑(Black)", "紫(Purple)", "棕(Brown)", "栗红(Maroon)", "灰(Gray)", "卡其/棕褐(Tan)"]
+  toue_lighter: ["罗望子(Tamarind·外观偏深但源码判浅)", "橄榄(Olive)", "薄荷绿(Mint)", "薰衣紫(Lavender)", "桃红(Peach)", "热粉(HotPink)", "柠檬黄(Lemon)", "信号橙(SignalOrange)", "蓝绿(Teal)", "日出红(Sunrise)", "冰蓝(Ice)", "雪白(Snow)", "天蓝(SkyBlue)", "纯白(Pitchwhite)", "正片滤镜(Posi)", "翡翠(Emerald)", "金黄(Gold)", "墨蓝(Intenseblue·源码判浅)", "圣诞红(XmasRed·源码判浅)"]
+  toue_darker: ["军绿(Army)", "绿松石色(Turquoise)", "纯黑(PitchBlack)", "芥末绿(Wasabi)", "油画蓝(Petrol)", "深黑(Darkness)", "皇家绿(RoyalGreen)", "黏液绿(Slime·外观偏亮但源码判深)", "海军蓝(Navy)", "负片滤镜(Nega)", "海洋蓝(Ocean)", "日落橙(Sundown·源码判深)", "紫红(Fuchsia)", "红豆(Azuki)", "常青绿(TokiwaGreen)", "棕褐(Nougat)", "深海蓝(Crasyublue)", "淡紫(Mildpurple)", "蓝紫(Blurple)"]
+
+vortox_rules:
+  trigger_roles: ["迷乱旋涡", "Vortox", "预言家", "Prophet", "神谕者", "Oracle", "情报师", "InfoSleuth", "设陷师", "Trapper", "法医", "Medic", "侦探", "Detective"]
+  summary: |
+    迷乱旋涡（Vortox）在场且存活时：
+    1. **反转阵营查验**：预言家、情报师、设陷师（阵营模式）、神谕者（“至少一位邪恶”与“阵营一致/不一致”）的结果全部取反（仅被法医护盾保护的目标免疫干扰）；神谕者收到“由于场上邪恶势力过于强大，无法获得准确信息”直接证明 Vortox 存活。
+    2. **扰乱尸检时间戳**：法医与侦探的“尸体在 X 秒前死亡”时间被随机打乱，若与目击时间严重矛盾即证明 Vortox 在场。
+    3. **跳票获胜**：若房主开启该项，Vortox 存活期间累计跳票（Skip）达到阈值，内鬼直接获胜！
+
+blocked_role_pairings:
+  - group: ["吸血鬼", "术士", "女巫"]
+    aliases: ["Vampire", "Warlock", "Witch"]
+    note: "始终互斥：场上发放大蒜即证明存在吸血鬼，必然无术士与女巫。"
+  - group: ["秃鹫", "清理者", "鹈鹕"]
+    aliases: ["Vulture", "Cleaner", "Pelican"]
+    note: "始终互斥：场上尸体消失只会来自三者之一。"
+  - group: ["忍者", "隐身人"]
+    aliases: ["Ninja", "Phantom"]
+    note: "始终互斥。"
+  - group: ["快枪手", "狂战士", "赏金猎人", "狼之主"]
+    aliases: ["Gunsmith", "Berserker", "BountyHunter", "WolfLord"]
+    note: "始终互斥。"
+  - group: ["市长", "检察官"]
+    aliases: ["Mayor", "Prosecutor"]
+    note: "始终互斥。"
+  - group: ["预言家", "神谕者"]
+    aliases: ["Prophet", "Oracle"]
+    note: "始终互斥。"
+  - group: ["法医", "保镖"]
+    aliases: ["Medic", "BodyGuard"]
+    note: "始终互斥。"
+  - group: ["摄梦人", "神谕者"]
+    aliases: ["Dreamcatcher", "Oracle"]
+    note: "始终互斥。"
+  - group: ["豺狼", "巴甫洛夫", "感染者"]
+    aliases: ["Jackal", "Pavlovsowner", "Infected"]
+    note: "条件互斥（开启仅单中立队时）。"
+  - group: ["处刑者", "律师"]
+    aliases: ["Executioner", "Lawyer"]
+    note: "条件互斥（开启处刑者转律师时）。"
+  - group: ["小丑", "送葬者"]
+    aliases: ["Jester", "Undertaker"]
+    note: "条件互斥（开启小丑可拖尸时）。"
+  - group: ["吸血鬼", "模仿者"]
+    aliases: ["Vampire", "Mimic"]
+    note: "条件互斥（开启吸血鬼招募眷属时）。"
+
+custom_death_reasons:
+  Kill: "被击杀于 {0}"
+  Exile: "被驱逐"
+  Disconnect: "断开连接"
+  GuessSuccess: "被猜测于 {0}"
+  GuessFail: "猜测错误"
+  SheriffKill: "出警 {0}"
+  SheriffSuicide: "警长走火"
+  SheriffMisfire: "被误杀于 {0}"
+  Eaten: "被吞食于 {0}"
+  Arson: "被烧死于 {0}"
+  Bomb: "被恐袭于 {0}"
+  BombVictim: "自爆（恐怖分子技能）"
+  WitchExile: "被咒杀于 {0}"
+  Jailed: "被处决于 {0}"
+  WrongVerdict: "裁决错误"
+  LoverSuicide: "殉情"
+  LoveStolen: "爱人被夺"
+  Loneliness: "精力衰竭"
+  LawyerSuicide: "辩护失败"
+  Poverty: "穷死"
+  Shift: "交换 {0} 失败"
+  FakeSK: "招募失败 {0}"
+  AvengerFail: "复仇失败"
+  Dreamcrush: "被 {0} 梦碎击杀"
+  Dreamlink: "被 {0} 拖入梦渊"
+  Suicide: "自杀"
+  HostKill: "被 {0} 制裁"

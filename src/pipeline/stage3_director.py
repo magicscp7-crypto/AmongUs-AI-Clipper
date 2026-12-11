@@ -846,7 +846,7 @@ def _extract_fallback_highlight_quotes(
     dom_spk = max(spk_counts.items(), key=lambda kv: kv[1])[0] if spk_counts else ""
 
     # Score utterances: prefer emotional tags, accusing/claiming keywords, and punchy length
-    key_re = re.compile(r"(刀|狼|保|铁|自爆|警长|赌|通讯兵|小丑|尸体|鸡腿|投|出|骗|怀疑|看到|目击|修电|拍警|违宪|我靠|卧槽)")
+    key_re = re.compile(r"(刀|狼|保|铁|自爆|警长|赌|通讯兵|小丑|尸体|鸡腿|投|出|骗|怀疑|看到|目击|修电|拍警|违宪|养猪|排坑|叠刀|倒钩|绑票|赌穿|天眼|心电图|我靠|卧槽)")
     scored: List[Tuple[float, object]] = []
     for u in utts:
         sc = float(len(u.emotions)) * 2.5 + len(key_re.findall(u.text)) * 1.8
@@ -1306,11 +1306,17 @@ def _fallback_edl(match: MatchSegment, story: StoryGraph, settings: AppSettings)
                     )
                 )
 
+    hook_title = (story.one_line_hook or "").strip()
+    if not hook_title:
+        hook_title = f"【AU高能】{vision.map_name or '太空狼人杀'}神仙打架名场面"
+    elif not hook_title.startswith("【"):
+        hook_title = f"【AU整活】{hook_title}"
+
     full_recap = _clamp_clip_plan(
         ClipPlan(
             clip_id="full_recap",
             clip_type="full_recap",
-            title=f"整局浓缩：{story.one_line_hook or match.match_id}",
+            title=hook_title,
             segments=recap_segs,
         ),
         dur,
@@ -1687,6 +1693,9 @@ def run_stage3_director(
             f"   - BGM 按大阶段连贯铺曲（会议内不要频繁切歌）；音效全片严控 3~6 个，台词类音效（ding/slap/clown）务必填 `anchor_text` 关键词，严禁在快进段打音效。\n"
             f"2. `short_clips`：1~{settings.render.max_short_clips_per_match} 个独立高能短切片（每个目标 {min_short}~{max_short} 秒），"
             f"每个短切片必须包含 2.5~4 秒的 `hook_segment` 高能前置。\n"
+            f"3. **B 站爆款切片命名要求（直接用于导出文件名）**：\n"
+            f"   - `full_recap.title`（18~34 字）：必须采用 B 站高点击 AU 切片标题风格（带【AU整活】/【AmongUs】/【AU名场面】/【AU高能】等标签，突出养猪/走火/聊爆/违宪/反转等核心节目效果，严禁写「整局浓缩：match_01」等流水账）；\n"
+            f"   - 每个 `short_clips[i].title`（14~28 字）：单点暴击、有趣吸睛、带情绪反差与悬念。\n"
             f"所有时间戳范围必须在 [0.0, {match.duration_sec:.2f}] 内。\n\n"
             f"严格按以下 JSON Schema 返回：\n"
             f"{json.dumps(MatchEDL.model_json_schema(), ensure_ascii=False)}\n\n"

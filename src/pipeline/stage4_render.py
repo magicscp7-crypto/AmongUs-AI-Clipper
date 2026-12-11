@@ -1061,6 +1061,45 @@ def _render_single_clip(
     return out_mp4, round(total_dur, 2)
 
 
+def _build_safe_bilibili_filename(
+    plan: ClipPlan,
+    short_index: int = 0,
+    used_names: Optional[set] = None,
+) -> str:
+    """Convert a Bilibili-style ClipPlan.title into a cross-platform safe MP4 filename.
+
+    - Converts ASCII `?`/`!`/`:` into full-width equivalents and strips illegal path chars.
+    - Keeps Chinese punctuation like `【】！？` for authentic Bilibili readability.
+    - Prefixes `整局_` for full_recap and `切片01_` for short_clips.
+    - Falls back to `{plan.clip_id}.mp4` if title is empty after sanitization.
+    """
+    raw_title = (plan.title or "").strip()
+    raw_title = raw_title.replace("?", "？").replace("!", "！").replace(":", "：")
+    cleaned = re.sub(r'[\\/:*?"<>|\r\n\t\x00-\x1f]+', " ", raw_title)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .-_")
+    max_len = 48
+    if len(cleaned) > max_len:
+        cleaned = cleaned[:max_len].rstrip(" .-_，。！？：；、")
+
+    if not cleaned:
+        base = plan.clip_id
+    elif plan.clip_type == "full_recap":
+        base = f"整局_{cleaned}"
+    else:
+        idx_num = short_index if short_index > 0 else 1
+        base = f"切片{idx_num:02d}_{cleaned}"
+
+    candidate = f"{base}.mp4"
+    if used_names is not None:
+        if candidate.lower() in used_names:
+            suffix = 2
+            while f"{base}_{suffix}.mp4".lower() in used_names:
+                suffix += 1
+            candidate = f"{base}_{suffix}.mp4"
+        used_names.add(candidate.lower())
+    return candidate
+
+
 def run_stage4_render(
     video_path: str | Path,
     has_audio: bool,
@@ -1086,6 +1125,8 @@ def run_stage4_render(
     out_dir = cache.match_output_dir(match.match_id)
     plans: List[ClipPlan] = [edl.full_recap] + list(edl.short_clips)
     rendered: List[RenderedClip] = []
+    used_filenames: set = set()
+    short_counter = 0
 
     for idx, plan in enumerate(plans):
         if progress_cb:
@@ -1093,8 +1134,16 @@ def run_stage4_render(
                 f"[{match.match_id}] Stage 4 正在渲染 ({idx + 1}/{len(plans)}): {plan.title}...",
                 idx / max(1, len(plans)),
             )
+        if plan.clip_type != "full_recap":
+            short_counter += 1
+        # Keep intermediate ASS subtitle filename pure ASCII to prevent FFmpeg filter escaping bugs on Windows
         ass_path = out_dir / f"{plan.clip_id}.ass"
-        mp4_path = out_dir / f"{plan.clip_id}.mp4"
+        mp4_filename = _build_safe_bilibili_filename(
+            plan,
+            short_index=short_counter,
+            used_names=used_filenames,
+        )
+        mp4_path = out_dir / mp4_filename
         generate_ass_subtitles(plan, audio, crew, settings, ass_path, vision=vision)
         _, actual_dur = _render_single_clip(
             video_path=video_path,

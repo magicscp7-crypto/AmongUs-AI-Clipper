@@ -206,10 +206,13 @@ def _inspect_end_summary_with_vlm(
     """Read the complete god-mode ground truth from the end-of-match '游戏总结' screen."""
     prompt = (
         "这是《Among Us》（TheOtherUs-Edited 中文版）对局结束时的「游戏总结」结算画面。\n"
-        "画面中央显示最终胜负（胜利/失败及原因），左上角列表印着每一位玩家的真实职业、附加词条以及最终命运（如 存活 / 被驱逐 / 被击杀于 XXX / 警长走火 / 被猜测于 XXX / 被烧死于 XXX）。\n"
+        "画面中央显示最终胜负（胜利/失败及原因），左上角列表印着每一位玩家的真实职业、附加词条以及最终命运。\n"
+        "常见官方死因标签参考：存活 / 被驱逐 / 断开连接 / 被击杀于 XXX / 被猜测于 XXX / 猜测错误 / 出警 XXX / 警长走火 / 被误杀于 XXX / "
+        "被吞食于 XXX / 被烧死于 XXX / 被恐袭于 XXX / 自爆 / 被咒杀于 XXX / 被处决于 XXX / 裁决错误 / 殉情 / 爱人被夺 / 精力衰竭 / "
+        "辩护失败 / 穷死 / 交换 XXX 失败 / 招募失败 / 复仇失败 / 被 XXX 梦碎击杀 / 被 XXX 拖入梦渊 / 自杀。\n"
         "请尽可能完整准确地提取并返回 JSON：\n"
-        '{"winner_banner": "胜利或失败", "winner_reason": "获胜方或获胜原因（如 律师代替客户胜利 / 纵火狂胜利 / 船员胜利 / 伪装者胜利）", '
-        '"players": [{"name": "玩家ID", "role": "主职业中文名", "modifier": "附加词条如赌怪/掘墓人/余波，无则空字符串", "fate": "存活/被驱逐/被击杀于XXX/警长走火等"}]}'
+        '{"winner_banner": "胜利或失败", "winner_reason": "获胜方或获胜原因（如 律师代替客户胜利 / 纵火狂胜利 / 船员胜利 / 伪装者胜利 / 小丑胜利 / 小孩被投全员失败）", '
+        '"players": [{"name": "玩家ID", "role": "主职业中文名", "modifier": "附加词条如赌怪/掘墓人/余波/迷乱旋涡/恋人/小孩，无则空字符串", "fate": "如实抄录最终命运/死因"}]}'
     )
     try:
         data = llm.vision_json(frame_path, prompt)
@@ -239,8 +242,13 @@ def _inspect_end_summary_with_vlm(
 def _inspect_chat_role_info_with_vlm(llm: MultiRoleLLMClient, frame_path: Path) -> str:
     """Extract Mod role system messages AND player text chat banter from an open in-game chat box."""
     prompt = (
-        "这是《Among Us》（TheOtherUs-Edited）会议中的文字对话框截图。"
-        "里面既有系统发给主播的职业技能提示（如神谕者坦白阵营、侦探线索等），也有队友之间的文字聊天、吐槽和整活对话。"
+        "这是《Among Us》（TheOtherUs-Edited）会议中的文字对话框截图。\n"
+        "里面既有系统发给主播的职业技能提示，也有队友之间的文字聊天、吐槽和整活对话。请特别留意并完整保留以下高价值系统提示：\n"
+        "- 法医/侦探尸检报告（凶手名字/职业/阵营/深浅色、死亡秒数）\n"
+        "- 神谕者坦白（三人中至少一位邪恶 / 阵营一致或不一致 / 邪恶势力过于强大无法获取信息）\n"
+        "- 炼金术师亡灵低语（死者职业/凶手深浅色/特殊死因如警长自杀/尸体被清理或吃了/内鬼死于队友）\n"
+        "- 星门使用日志（X秒前谁使用了星门）、设陷师陷阱、末日预言家洞察职业列表、情报师阵营结果\n"
+        "- 污点证人公开标记（谁疑似为本案凶手）、赌怪猜测记录与失败原因（被狱卒关押/不屈者/被保护）、典狱长监禁私聊、乐队主唱/魅魔号召提示\n"
         "请按「发言人/系统：内容」的格式简洁提取对话框里的有效信息（职业提示和有意思的玩家文字聊天都保留，仅跳过纯指令说明和系统投票倒计时）。\n"
         '严格返回 JSON：{"chat_summary": "提取到的职业提示与玩家文字对话，没有则空字符串"}'
     )
