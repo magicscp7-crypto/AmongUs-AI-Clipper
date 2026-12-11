@@ -1032,7 +1032,7 @@ async function deleteAssetFile(ev, kind, subdir, fname) {
 
 async function promptDownloadAudioPack() {
   const ok = confirm(
-    '是否下载官方免版权 BGM 与音效素材包（约 42 MB，含 4 类情绪 BGM + 5 类反转/饭堂音效）？\n\n点击「确定」开始后台下载并自动解压到 assets/ 目录；点击「取消」则不下载，你也可以随时自行上传自己的音频。'
+    '是否下载官方免版权 BGM 与音效素材包（约 138 MB，含 25 首分场景情绪 BGM + 31 个反转/饭堂音效）？\n\n点击「确定」开始后台下载并自动解压到 assets/ 目录；点击「取消」则不下载，你也可以随时自行上传自己的音频。'
   );
   if (!ok) return;
   const btn = document.getElementById('downloadPackBtn');
@@ -1057,7 +1057,7 @@ async function promptDownloadAudioPack() {
           clearInterval(poll);
           if (btn) {
             btn.disabled = false;
-            btn.textContent = '下载官方免费素材包 (~42MB)';
+            btn.textContent = '下载官方免费素材包 (~138MB)';
           }
           showToast(job.message || '官方音频素材包下载完成！');
           await loadAssets();
@@ -1065,7 +1065,7 @@ async function promptDownloadAudioPack() {
           clearInterval(poll);
           if (btn) {
             btn.disabled = false;
-            btn.textContent = '下载官方免费素材包 (~42MB)';
+            btn.textContent = '下载官方免费素材包 (~138MB)';
           }
           showToast(job.message || '下载失败，请检查网络或手动上传音频');
         }
