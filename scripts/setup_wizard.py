@@ -299,6 +299,36 @@ def main() -> None:
 
     install_profile(chosen_profile, mirror_key=chosen_mirror)
 
+    # Optional: prompt user whether to download the official royalty-free BGM & SFX pack if assets/ is empty
+    if not args.non_interactive:
+        try:
+            sys.path.insert(0, str(PROJECT_ROOT))
+            from src.core.assets_pack import count_local_audio_files, download_official_audio_pack
+            from src.core.config import load_settings
+
+            settings = load_settings()
+            assets_root = settings.paths.resolve(settings.paths.assets_dir)
+            bgm_n, sfx_n = count_local_audio_files(assets_root)
+            if bgm_n == 0 and sfx_n == 0:
+                print("\n------------------------------------------------------------")
+                print("  [可选] 官方免版权 BGM & 音效素材包 (~42 MB)")
+                print("  包含 4 类情绪 BGM + 5 类饭堂/反转音效，不下载也可稍后在网页「BGM与音效库」自行上传。")
+                print("------------------------------------------------------------")
+                dl_ans = input("是否现在下载官方免版权 BGM 与音效包？ [Y/n]（默认 Y）: ").strip().lower()
+                if dl_ans in ("", "y", "yes"):
+                    res = download_official_audio_pack(
+                        settings,
+                        progress_cb=lambda msg, _p: print(f"  -> {msg}"),
+                    )
+                    if res.get("ok"):
+                        print(f"[OK] 音频素材包已就绪：{res.get('bgm_count')} 首 BGM + {res.get('sfx_count')} 个音效！")
+                    else:
+                        print(f"[提示] 官方音频包下载未成功：{res.get('error')}（可在网页「BGM与音效库」随时重试或自行上传）")
+                else:
+                    print("[跳过] 已跳过官方音频包下载，你可以稍后在网页「BGM与音效库」自行上传或一键补下。")
+        except Exception as exc:
+            print(f"[提示] 检测可选音频包时出错（不影响主程序使用）：{exc}")
+
 
 if __name__ == "__main__":
     main()

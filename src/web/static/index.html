@@ -260,11 +260,19 @@
                   <h3 class="section-title">BGM 与音效素材库</h3>
                   <div class="section-sub" id="assetsDirHint">把 .mp3 / .wav 放入对应子目录即可自动生效；点击任意音轨芯片可直接在线试听。</div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <button id="stopAudioBtn" class="btn sm danger" style="display: none;" onclick="stopAudition()">停止试听</button>
+                  <button id="downloadPackBtn" class="btn sm primary" onclick="promptDownloadAudioPack()">下载官方免费素材包 (~42MB)</button>
                   <button class="btn sm" onclick="loadAssets()">刷新素材状态</button>
                 </div>
               </div>
+              <div id="assetsEmptyBanner" style="display:none; margin-bottom: 14px; padding: 12px 16px; border-radius: 10px; border: 1px dashed var(--accent); background: rgba(56, 189, 248, 0.08); align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                <div style="font-size: 13px; line-height: 1.5;">
+                  <strong>当前音频素材库为空</strong> — 为减小安装包体积，官方免版权 BGM 与音效包已改为<strong>按需可选下载</strong>。你可以一键下载官方素材包，或直接点击下方各分类的「+ 添加音频」上传自己的 BGM / 音效。
+                </div>
+                <button class="btn sm primary" onclick="promptDownloadAudioPack()">选择下载官方素材包</button>
+              </div>
+              <input id="assetUploadInput" type="file" accept=".mp3,.wav,.ogg,.flac,.m4a,.aac" multiple style="display:none;" onchange="handleAssetUploadChange(event)" />
               <div id="assetsGrid" class="grid-2"></div>
             </div>
           </div>

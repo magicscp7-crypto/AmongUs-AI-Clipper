@@ -34,9 +34,10 @@ INCLUDE_FILES = [
 INCLUDE_DIRS = [
     "src",
     "skills",
-    "assets",
     "docs/screenshots",
 ]
+
+AUDIO_ASSET_EXTS: Set[str] = {".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac"}
 
 EXCLUDE_DIR_NAMES: Set[str] = {
     "__pycache__",
@@ -72,11 +73,32 @@ def _assert_no_leaked_secrets(text: str, arcname: str) -> None:
             raise RuntimeError(f"安全拦截：检测到疑似明文 API Key，已中止打包 ({arcname})")
 
 
+def build_audio_pack_zip(out_dir: Path, version: str = "v1.0") -> Optional[Path]:
+    """Build a standalone optional audio pack ZIP (assets/bgm + assets/sfx + CREDITS.md)."""
+    assets_dir = PROJECT_ROOT / "assets"
+    if not assets_dir.exists():
+        return None
+    out_dir.mkdir(parents=True, exist_ok=True)
+    zip_path = out_dir / f"AU-Studio-Audio-Pack-{version}.zip"
+    written = 0
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for f in _iter_dir_files(assets_dir):
+            rel = f.relative_to(PROJECT_ROOT).as_posix()
+            zf.write(f, rel)
+            written += 1
+    if written == 0:
+        zip_path.unlink(missing_ok=True)
+        return None
+    print(f"[OK] 已生成独立可选音频包：{zip_path}（共 {written} 个文件，{zip_path.stat().st_size / (1024 * 1024):.2f} MB）")
+    return zip_path
+
+
 def build_release_zip(
     out_dir: Path,
     version: str = "v1.0",
     keep_crew: bool = False,
     include_venv: bool = False,
+    include_assets: bool = False,
 ) -> Path:
     """Build a sanitized, ready-to-share ZIP archive of Among Us AI Clipper."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -129,7 +151,7 @@ def build_release_zip(
                 zf.write(src_f, f"{root_prefix}/{rel}")
                 written_files.append(rel)
 
-        # 4. Source, skills, assets directories
+        # 4. Source, skills, docs directories
         for dname in INCLUDE_DIRS:
             dpath = PROJECT_ROOT / dname
             if not dpath.exists():
@@ -138,6 +160,16 @@ def build_release_zip(
                 rel = f.relative_to(PROJECT_ROOT).as_posix()
                 if f.suffix.lower() in (".py", ".yaml", ".yml", ".md", ".html", ".json"):
                     _assert_no_leaked_secrets(f.read_text(encoding="utf-8", errors="ignore"), rel)
+                zf.write(f, f"{root_prefix}/{rel}")
+                written_files.append(rel)
+
+        # 4b. Assets directory: include docs/README always; bundle audio binaries ONLY if --include-assets
+        assets_dir = PROJECT_ROOT / "assets"
+        if assets_dir.exists():
+            for f in _iter_dir_files(assets_dir):
+                if (not include_assets) and f.suffix.lower() in AUDIO_ASSET_EXTS:
+                    continue
+                rel = f.relative_to(PROJECT_ROOT).as_posix()
                 zf.write(f, f"{root_prefix}/{rel}")
                 written_files.append(rel)
 
@@ -158,6 +190,7 @@ def build_release_zip(
 def stage_release_dir(
     stage_dir: Path,
     keep_crew: bool = False,
+    include_assets: bool = False,
 ) -> List[str]:
     """Populate a clean, secret-checked staging directory (used by Inno Setup to compile Setup.exe)."""
     if stage_dir.exists():
@@ -212,6 +245,20 @@ def stage_release_dir(
             shutil.copy2(f, dst)
             written.append(rel)
 
+    # Create clean empty bgm/sfx directories & copy README/CREDITS (bundle audio files only if --include-assets)
+    for sub in ("bgm/fastforward", "bgm/suspense", "bgm/comedy", "bgm/climax", "sfx/whoosh", "sfx/boom", "sfx/ding", "sfx/slap", "sfx/clown"):
+        (stage_dir / "assets" / sub).mkdir(parents=True, exist_ok=True)
+    assets_dir = PROJECT_ROOT / "assets"
+    if assets_dir.exists():
+        for f in _iter_dir_files(assets_dir):
+            if (not include_assets) and f.suffix.lower() in AUDIO_ASSET_EXTS:
+                continue
+            rel = f.relative_to(PROJECT_ROOT).as_posix()
+            dst = stage_dir / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dst)
+            written.append(rel)
+
     print(f"[OK] 已生成脱敏暂存目录：{stage_dir}（共 {len(written)} 个文件）")
     return written
 
@@ -222,17 +269,21 @@ def main() -> None:
     parser.add_argument("--out-dir", default=str(PROJECT_ROOT / "dist"), help="输出目录，默认 dist/")
     parser.add_argument("--keep-crew", action="store_true", help="保留当前车队花名册（仍会 100% 清空 API Key）")
     parser.add_argument("--include-venv", action="store_true", help="将本地 .venv 一并打包为免环境便携版")
+    parser.add_argument("--include-assets", action="store_true", help="将 42MB 音频素材一并打入主包（默认分离为独立可选音频包）")
     parser.add_argument("--stage-dir", default="", help="可选：额外导出脱敏目录供 Inno Setup 构建 Setup.exe")
     args = parser.parse_args()
 
+    out_dir = Path(args.out_dir)
     build_release_zip(
-        out_dir=Path(args.out_dir),
+        out_dir=out_dir,
         version=args.version,
         keep_crew=args.keep_crew,
         include_venv=args.include_venv,
+        include_assets=args.include_assets,
     )
+    build_audio_pack_zip(out_dir=out_dir, version=args.version)
     if args.stage_dir:
-        stage_release_dir(Path(args.stage_dir), keep_crew=args.keep_crew)
+        stage_release_dir(Path(args.stage_dir), keep_crew=args.keep_crew, include_assets=args.include_assets)
 
 
 if __name__ == "__main__":

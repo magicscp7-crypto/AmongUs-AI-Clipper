@@ -976,11 +976,126 @@ function toggleAudition(btn, url) {
   });
 }
 
+let pendingAssetUpload = { kind: '', subdir: '' };
+
+function triggerAssetUpload(kind, subdir) {
+  pendingAssetUpload = { kind, subdir };
+  const input = document.getElementById('assetUploadInput');
+  if (!input) return;
+  input.value = '';
+  input.click();
+}
+
+async function handleAssetUploadChange(ev) {
+  const files = Array.from(ev.target.files || []);
+  if (!files.length || !pendingAssetUpload.kind || !pendingAssetUpload.subdir) return;
+  const fd = new FormData();
+  fd.append('kind', pendingAssetUpload.kind);
+  fd.append('subdir', pendingAssetUpload.subdir);
+  for (const f of files) {
+    fd.append('files', f);
+  }
+  try {
+    const res = await fetch('/api/assets/upload', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.detail || '上传音频失败');
+      return;
+    }
+    const savedN = (data.saved || []).length;
+    const skipN = (data.skipped || []).length;
+    showToast(`已成功添加 ${savedN} 个音频到 ${pendingAssetUpload.kind}/${pendingAssetUpload.subdir}` + (skipN ? `（跳过 ${skipN} 个不支持格式）` : ''));
+    await loadAssets();
+  } catch (err) {
+    showToast('上传音频失败：' + (err.message || err));
+  }
+}
+
+async function deleteAssetFile(ev, kind, subdir, fname) {
+  ev.stopPropagation();
+  if (!confirm(`确定要从 ${kind}/${subdir} 删除音频「${fname}」吗？`)) return;
+  stopAudition();
+  try {
+    const url = `/api/assets/file/${encodeURIComponent(kind)}/${encodeURIComponent(subdir)}/${encodeURIComponent(fname)}`;
+    const res = await fetch(url, { method: 'DELETE' });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.detail || '删除失败');
+      return;
+    }
+    showToast(`已删除：${fname}`);
+    await loadAssets();
+  } catch (err) {
+    showToast('删除失败：' + (err.message || err));
+  }
+}
+
+async function promptDownloadAudioPack() {
+  const ok = confirm(
+    '是否下载官方免版权 BGM 与音效素材包（约 42 MB，含 4 类情绪 BGM + 5 类反转/饭堂音效）？\n\n点击「确定」开始后台下载并自动解压到 assets/ 目录；点击「取消」则不下载，你也可以随时自行上传自己的音频。'
+  );
+  if (!ok) return;
+  const btn = document.getElementById('downloadPackBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '正在下载官方素材包...';
+  }
+  try {
+    const res = await fetch('/api/assets/download-pack', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok || !data.job_id) {
+      showToast(data.detail || '启动下载任务失败');
+      return;
+    }
+    showToast('已开始后台下载官方音频素材包...');
+    const poll = setInterval(async () => {
+      try {
+        const jr = await fetch(`/api/jobs/${encodeURIComponent(data.job_id)}`);
+        const job = await jr.json();
+        if (btn && job.message) btn.textContent = job.message.slice(0, 26);
+        if (job.status === 'done') {
+          clearInterval(poll);
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '下载官方免费素材包 (~42MB)';
+          }
+          showToast(job.message || '官方音频素材包下载完成！');
+          await loadAssets();
+        } else if (job.status === 'error') {
+          clearInterval(poll);
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '下载官方免费素材包 (~42MB)';
+          }
+          showToast(job.message || '下载失败，请检查网络或手动上传音频');
+        }
+      } catch (_e) {
+        clearInterval(poll);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '下载官方免费素材包 (~42MB)';
+        }
+      }
+    }, 1200);
+  } catch (err) {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '下载官方免费素材包 (~42MB)';
+    }
+    showToast('下载失败：' + (err.message || err));
+  }
+}
+
 async function loadAssets() {
   const res = await fetch('/api/assets');
   const d = await res.json();
   document.getElementById('assetsDirHint').textContent =
-    `素材目录：${d.assets_dir}（点击任意音频芯片即可在线试听）`;
+    `素材目录：${d.assets_dir}（支持点击「+ 添加音频」自主上传 .mp3/.wav/.ogg/.flac/.m4a/.aac，点击音频芯片即可在线试听）`;
+
+  const emptyBanner = document.getElementById('assetsEmptyBanner');
+  if (emptyBanner) {
+    emptyBanner.style.display = (d.bgm_count === 0 && d.sfx_count === 0) ? 'flex' : 'none';
+  }
 
   const bgmDesc = {
     fastforward: '快进欢脱风（消音快进段）',
@@ -1001,9 +1116,12 @@ async function loadAssets() {
       <h4 style="margin:0 0 10px; font-size:14px;">${title}</h4>
       ${Object.entries(mapObj).map(([sub, files]) => `
         <div class="asset-row">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <strong class="mono">${escapeHtml(sub)}</strong>
-            <span class="chip ${files.length ? 'ok' : ''}">${files.length ? `${files.length} 个已就绪` : '空目录'}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="chip ${files.length ? 'ok' : ''}">${files.length ? `${files.length} 个已就绪` : '空目录'}</span>
+              <button class="btn sm" style="padding:2px 8px; font-size:12px;" onclick="triggerAssetUpload('${escapeHtml(kind)}', '${escapeHtml(sub)}')">+ 添加音频</button>
+            </div>
           </div>
           <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">${escapeHtml(descMap[sub] || '')}</div>
           ${files.length ? `
@@ -1011,10 +1129,16 @@ async function loadAssets() {
               ${files.map(f => {
                 const fname = f.split(/[\\/]/).pop();
                 const url = `/api/assets/file/${encodeURIComponent(kind)}/${encodeURIComponent(sub)}/${encodeURIComponent(fname)}`;
-                return `<button class="audio-chip" onclick="toggleAudition(this, '${url}')">
-                  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                  <span>${escapeHtml(fname)}</span>
-                </button>`;
+                const safeKind = escapeHtml(kind);
+                const safeSub = escapeHtml(sub);
+                const safeFnameAttr = escapeHtml(fname).replace(/'/g, '&#39;');
+                return `<span style="display:inline-flex; align-items:center; gap:2px;">
+                  <button class="audio-chip" onclick="toggleAudition(this, '${url}')">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>${escapeHtml(fname)}</span>
+                  </button>
+                  <button class="audio-chip" title="删除此音频" style="padding:4px 6px; color:#f87171;" onclick="deleteAssetFile(event, '${safeKind}', '${safeSub}', '${safeFnameAttr}')">×</button>
+                </span>`;
               }).join('')}
             </div>` : ''}
         </div>

@@ -102,3 +102,46 @@ def test_bilibili_safe_filename_generation():
     fn_long = _build_safe_bilibili_filename(long_plan, short_index=0, used_names=used)
     assert len(fn_long) <= 60
     assert fn_long.endswith(".mp4")
+
+
+def test_audio_pack_extract_and_upload_delete_api(tmp_path):
+    import zipfile
+    from fastapi.testclient import TestClient
+    from src.core.assets_pack import count_local_audio_files, extract_audio_pack_zip
+    from src.web.app import app
+
+    # 1. Safe audio pack extraction (blocks ZipSlip & non-audio files)
+    pack_zip = tmp_path / "AU-Studio-Audio-Pack-v1.1.zip"
+    with zipfile.ZipFile(pack_zip, "w") as zf:
+        zf.writestr("assets/bgm/comedy/test_bgm.mp3", b"ID3fake_mp3_data")
+        zf.writestr("assets/sfx/boom/test_boom.wav", b"RIFFfake_wav_data")
+        zf.writestr("assets/CREDITS.md", "credits")
+        zf.writestr("../evil.mp3", b"zipslip")
+        zf.writestr("assets/bgm/comedy/malware.exe", b"nope")
+
+    target_assets = tmp_path / "assets_out"
+    extracted = extract_audio_pack_zip(pack_zip, target_assets)
+    assert extracted == 3
+    assert (target_assets / "bgm" / "comedy" / "test_bgm.mp3").exists()
+    assert (target_assets / "sfx" / "boom" / "test_boom.wav").exists()
+    assert not (target_assets / "bgm" / "comedy" / "malware.exe").exists()
+    assert count_local_audio_files(target_assets) == (1, 1)
+
+    # 2. FastAPI upload & delete endpoints
+    client = TestClient(app)
+    test_fname = "pytest_custom_sfx_check.mp3"
+    resp = client.post(
+        "/api/assets/upload",
+        data={"kind": "sfx", "subdir": "ding"},
+        files=[("files", (test_fname, b"ID3testaudio", "audio/mpeg"))],
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["ok"] is True
+    assert test_fname in body["saved"]
+
+    # Delete the test audio right after so workspace stays clean
+    del_resp = client.delete(f"/api/assets/file/sfx/ding/{test_fname}")
+    assert del_resp.status_code == 200
+    assert del_resp.json()["ok"] is True
+

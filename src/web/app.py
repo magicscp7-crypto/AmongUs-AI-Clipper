@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import threading
 import time
 import uuid
@@ -8,11 +9,19 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import yaml
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from src.core.assets_pack import (
+    ALLOWED_BGM_SUBDIRS,
+    ALLOWED_SFX_SUBDIRS,
+    AUDIO_EXTS,
+    count_local_audio_files,
+    download_official_audio_pack,
+    ensure_asset_subdirs,
+)
 from src.core.cache import CacheManager
 from src.core.config import (
     AppSettings,
@@ -537,8 +546,122 @@ def api_save_skill(skill_name: str, payload: SkillUpdatePayload) -> Dict[str, st
 def api_list_assets() -> Dict[str, Any]:
     s = load_settings()
     root = s.paths.resolve(s.paths.assets_dir)
+    ensure_asset_subdirs(root)
     data = scan_audio_assets(s)
-    return {"assets_dir": str(root), "bgm": data["bgm"], "sfx": data["sfx"]}
+    bgm_n, sfx_n = count_local_audio_files(root)
+    return {
+        "assets_dir": str(root),
+        "bgm": data["bgm"],
+        "sfx": data["sfx"],
+        "bgm_count": bgm_n,
+        "sfx_count": sfx_n,
+    }
+
+
+@app.post("/api/assets/upload")
+async def api_upload_assets(
+    kind: str = Form(...),
+    subdir: str = Form(...),
+    files: List[UploadFile] = File(...),
+) -> Dict[str, Any]:
+    """Allow users to upload custom BGM or SFX audio files into any category."""
+    if kind not in ("bgm", "sfx"):
+        raise HTTPException(status_code=400, detail="无效的素材类别（仅支持 bgm 或 sfx）")
+    allowed_subs = ALLOWED_BGM_SUBDIRS if kind == "bgm" else ALLOWED_SFX_SUBDIRS
+    if subdir not in allowed_subs:
+        raise HTTPException(status_code=400, detail=f"无效的子分类：{subdir}")
+
+    s = load_settings()
+    assets_root = s.paths.resolve(s.paths.assets_dir).resolve()
+    target_dir = (assets_root / kind / subdir).resolve()
+    try:
+        target_dir.relative_to(assets_root)
+    except ValueError:
+        raise HTTPException(status_code=403, detail="禁止访问素材目录外的路径")
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    saved: List[str] = []
+    skipped: List[str] = []
+    for uf in files:
+        orig_name = Path(uf.filename or "").name
+        ext = Path(orig_name).suffix.lower()
+        if ext not in AUDIO_EXTS:
+            skipped.append(orig_name or "未知文件")
+            continue
+        stem = re.sub(r'[\\/:*?"<>|\r\n\t\x00-\x1f]+', "_", Path(orig_name).stem).strip(" .-_")
+        if not stem:
+            stem = f"custom_{uuid.uuid4().hex[:6]}"
+        safe_name = f"{stem[:64]}{ext}"
+        dest = (target_dir / safe_name).resolve()
+        try:
+            dest.relative_to(target_dir)
+        except ValueError:
+            skipped.append(orig_name)
+            continue
+        content = await uf.read()
+        if not content:
+            skipped.append(orig_name)
+            continue
+        dest.write_bytes(content)
+        saved.append(safe_name)
+
+    if not saved and skipped:
+        raise HTTPException(
+            status_code=400,
+            detail=f"未上传成功，仅支持 {', '.join(sorted(AUDIO_EXTS))} 格式音频文件",
+        )
+    return {"ok": True, "saved": saved, "skipped": skipped}
+
+
+@app.delete("/api/assets/file/{kind}/{subdir}/{filename}")
+def api_delete_asset_audio(kind: str, subdir: str, filename: str) -> Dict[str, Any]:
+    if kind not in ("bgm", "sfx"):
+        raise HTTPException(status_code=400, detail="无效的素材类别")
+    s = load_settings()
+    assets_root = s.paths.resolve(s.paths.assets_dir).resolve()
+    target = (assets_root / kind / subdir / filename).resolve()
+    try:
+        target.relative_to(assets_root)
+    except ValueError:
+        raise HTTPException(status_code=403, detail="禁止访问素材目录外的路径")
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="音频素材不存在")
+    target.unlink()
+    return {"ok": True, "deleted": filename}
+
+
+@app.post("/api/assets/download-pack")
+def api_download_audio_pack() -> Dict[str, str]:
+    """Opt-in download of the official royalty-free BGM & SFX pack from GitHub Releases."""
+    s = load_settings()
+    job_id = _create_job("下载官方免费 BGM 与音效素材包")
+
+    def worker() -> None:
+        try:
+            _update_job(job_id, status="running", progress=0.05, message="正在连接 GitHub Releases...")
+            res = download_official_audio_pack(
+                s,
+                progress_cb=lambda msg, p: _update_job(job_id, progress=p, message=msg),
+            )
+            if not res.get("ok"):
+                raise RuntimeError(str(res.get("error") or "下载官方音频包失败"))
+            _update_job(
+                job_id,
+                status="done",
+                progress=1.0,
+                message=f"官方音频包已就绪：{res.get('bgm_count', 0)} 首 BGM + {res.get('sfx_count', 0)} 个音效",
+                result=res,
+            )
+        except Exception as exc:
+            _update_job(
+                job_id,
+                status="error",
+                message=f"下载官方音频包失败：{exc}",
+                error=str(exc),
+            )
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"job_id": job_id}
 
 
 @app.get("/api/assets/file/{kind}/{subdir}/{filename}")
